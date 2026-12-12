@@ -7,16 +7,16 @@ Le catalogue répond au besoin de recherche. Le calendrier distingue les demande
 L’indicateur proposé est le nombre d’emprunts dont le retour est confirmé chaque semaine. Il pourra être calculé lorsque l’application enregistrera ces confirmations.
 
 \subsection{Périmètre vérifié}
-L’audit porte sur le dépôt local à la révision \texttt{83d9699}, le prompt initial, la présentation algorithmique et les guides. Le prompt précise les écrans attendus. La présentation décrit les décisions du cycle de prêt, que le cahier des charges traduit en parcours et en critères de recette. Les fichiers de configuration et le fichier de verrouillage permettent de vérifier le socle technique. Les sources applicatives, le schéma Drizzle, les migrations et les tests métier restent à écrire \autocite{relab}.
+Le prompt initial précise les écrans attendus. La présentation décrit les décisions du cycle de prêt. Le cahier des charges en tire les parcours et les critères de recette. Le tableau~\ref{tab:statuts} distingue les règles déjà conçues des pistes à étudier. L’inventaire du dépôt et les preuves techniques figurent dans la partie~\ref{part:technique} \autocite{relab}.
 
 \tabrelab{tab:statuts}{Statut des éléments du rapport}{
 \begin{tabularx}{\linewidth}{@{}p{28mm}X@{}}
 \toprule
 Statut & Éléments \\
 \midrule
-Existant vérifié & Cahier des charges, présentation, configuration Vite et Vitest, configuration Drizzle, manifeste et verrou. \\
-Conception cible & Interface, comptes, réservations, contrôles, passeport, avis, notifications et hébergement. \\
-Décision ouverte & Bornes des périodes et jours facturés, sort d’une réservation future en cas de défaut, route et procédure d’administration. \\
+Réalisé & Cahier des charges, présentation et socle technique. Aucun parcours utilisateur opérationnel n’a été constaté dans le dépôt audité. \\
+Conçu, à réaliser & Catalogue, comptes, réservations, contrôles, passeport, avis et notifications du cycle de prêt. \\
+Envisagé ou à décider & Calcul des jours aux bornes, traitement des réservations futures affectées par un défaut et organisation du contrôle administratif. \\
 \bottomrule
 \end{tabularx}}
 
@@ -26,12 +26,32 @@ Les figures suivent cette distinction. Elles décrivent les échanges et les ét
 \subsection{Consultation, compte et suivi}
 Le visiteur peut consulter l’accueil, le catalogue, les fiches, les kits et le passeport public. Dans l’interface prévue en français, la carte d’un équipement indique sa photo, sa disponibilité, sa note et son prix en dirhams marocains (DH), ou la mention « Gratuit ». La fiche précise son état, ses accessoires, ses avis et les créneaux occupés.
 
-L’étudiant crée un compte, se connecte et peut réinitialiser son mot de passe. Son espace affiche son profil, ses demandes, ses emprunts, ses équipements et ses avis. Le serveur limite cet accès au titulaire du compte. Un même étudiant peut emprunter le matériel d’autrui et publier le sien \autocite{relab}.
+L’étudiant peut créer un compte, se connecter et demander la réinitialisation de son mot de passe. Son espace personnel est réservé au titulaire du compte. Il y retrouve son profil, ses demandes, ses emprunts, ses équipements et ses avis. Un même étudiant peut emprunter le matériel d’autrui et publier le sien \autocite{relab}.
 
 \figrelab{acteurs}{fig:acteurs}{Cas d’utilisation et responsabilités des acteurs.}
 La figure~\ref{fig:acteurs} répartit les actions selon les droits de chaque rôle. Par exemple, l’emprunteur peut demander un créneau et suivre le retour. La décision de réservation et la confirmation du retour relèvent du propriétaire. Après une réparation, seul un administrateur habilité valide la remise en disponibilité.
 
 \subsection{Règles transversales}
-Une demande en attente laisse le créneau libre. Une réservation confirmée ou un emprunt en cours le bloque. Le serveur calcule le montant à partir du tarif enregistré et contrôle les droits à chaque opération.
+Une demande en attente laisse le créneau libre. Une réservation confirmée ou un emprunt en cours le bloque. Le montant découle du tarif de l’équipement et des jours facturables. Chaque action est réservée au rôle habilité.
 
 La confirmation du retour déclenche l’invitation à évaluer. Les participants peuvent ensuite déposer les avis auxquels ils ont droit. La clôture et la décision sur l’état du matériel sont indépendantes de leur réponse.
+
+\clearpage
+\section{Recherche et disponibilité}
+\label{sec:recherche}
+Le catalogue répond à deux questions distinctes. La première est de savoir quels équipements correspondent au besoin, par exemple un capteur ou un kit de robotique. La seconde est de savoir si un équipement précis peut être emprunté aux dates souhaitées. Un article peut correspondre à la recherche et rester indisponible sur le créneau choisi \autocite{relab}.
+
+\subsection{A0 — Recherche dans le catalogue}
+\shortlabel{Entrées et préconditions.} La recherche reçoit un terme ou des filtres sélectionnés par le visiteur, et éventuellement une période. Les critères doivent être reconnus. Si des dates sont fournies, la période doit être valide.
+\begin{pseudo}
+\stepalgo{01}{Partir des équipements visibles dans le catalogue.}
+\stepalgo{02}{Retenir ceux qui correspondent au terme et aux filtres fournis.}
+\stepalgo{03}{Si une période est demandée, déterminer la disponibilité de chaque résultat selon A1.}
+\stepalgo{04}{Renvoyer les cartes correspondantes ou indiquer que la recherche n’a donné aucun résultat.}
+\end{pseudo}
+\shortlabel{Postcondition.} La recherche n’ajoute aucune demande et ne bloque aucun créneau. Une carte peut indiquer la disponibilité au moment de la consultation. Cette indication ne garantit pas la confirmation d’une demande ultérieure.
+
+\shortlabel{Exemple de recette.} Pour un multimètre déjà réservé aux dates choisies, la fiche doit signaler le chevauchement. La même recherche sur un créneau libre doit permettre de poursuivre vers la demande, à condition que le matériel soit empruntable. Une recherche sans terme, une catégorie vide et une période invalide sont également à couvrir.
+
+\subsection{Deux conditions pour emprunter}
+L’état du matériel détermine s’il peut être proposé. Le calendrier détermine si la période est libre. Il faut satisfaire les deux conditions. Un équipement en réparation est indisponible même si son calendrier est vide. À l’inverse, un équipement utilisable peut être réservé sur certaines dates. Le passage de la consultation à la confirmation est détaillé dans les algorithmes A1 à A3. Le lien avec les composants applicatifs figure à la section~\ref{sec:composants}.

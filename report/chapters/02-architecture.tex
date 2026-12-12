@@ -1,5 +1,7 @@
-\clearpage
 \section{Architecture et technologies}
+\label{sec:architecture}
+\shortlabel{Périmètre de la réalisation.} Le socle audité à la révision \texttt{83d9699} comprend les fichiers de configuration et le verrou de dépendances. Le dépôt ne contient ni routes applicatives, ni schéma de données, ni migrations. Les figures de cette partie décrivent l’architecture à réaliser. Les choix encore à l’étude sont signalés dans les sections correspondantes \autocite{relab}.
+
 \figrelab{architecture}{fig:architecture}{Architecture cible et frontières d’accès.}
 Dans l’architecture cible (figure~\ref{fig:architecture}), le navigateur appelle les routes et les fonctions serveur. La session identifie l’utilisateur. Le serveur vérifie ses droits avant de lire ou d’écrire dans PostgreSQL, puis ne renvoie que les champs autorisés. Les accès au stockage des photos et au service d’e-mails restent côté serveur \autocite{relab,tanstack}.
 
@@ -21,6 +23,7 @@ Services cibles & Neon, Vercel Functions et Blob, Resend & Hébergement, photos 
 \texttt{drizzle.config.ts} sélectionne PostgreSQL et désigne \texttt{src/db/schema.ts} comme fichier de schéma. Drizzle Kit écrira les migrations dans \texttt{drizzle/migrations} lorsque le schéma existera. L’ORM propose des requêtes typées. Les contraintes de concurrence restent à définir dans PostgreSQL \autocite{relab,drizzle,ranges}.
 \clearpage
 \subsection{Modèle de données logique}
+\label{sec:modele}
 \figrelab{donnees}{fig:donnees}{Modèle entité-association cible, cardinalités principales.}
 Le modèle logique (figure~\ref{fig:donnees}) relie chaque réservation à un équipement, à son propriétaire et à l’emprunteur. Les contrôles documentent la remise et le retour. La décision prise après réparation conserve l’identité de l’administrateur qui l’a rendue. Les migrations devront traduire ces relations \autocite{relab}.
 
