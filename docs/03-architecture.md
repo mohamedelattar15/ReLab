@@ -1,5 +1,7 @@
 # Architecture
 
+Cette page décrit l’architecture cible. Les chemins sous `src/`, les migrations et les scripts ci-dessous sont à implémenter.
+
 ```text
 ┌──────────────────────────────┐
 │ Navigateur                   │
@@ -49,15 +51,17 @@ src/
 │   └── client.ts            # Connexion Neon
 └── server/                  # Fonctions serveur (auth, réservation, upload)
 drizzle/migrations/          # Historique du schéma
-scripts/                     # db:apply, db:seed
+scripts/                     # Application des migrations et données de démonstration
 ```
 
 ## Flux d'une réservation
-1. L'étudiant ouvre une fiche → chargement de l'équipement et des plages réservées (`get_booked_ranges`).
-2. Il choisit des dates → le prix total est calculé (`relab.ts`).
-3. Appel d'une fonction serveur `reserverEquipement` → la session est relue côté serveur, la base vérifie que `borrower_id` = utilisateur connecté et qu'aucune réservation ne se chevauche.
-4. Le propriétaire confirme le retour → `returned_at` est renseigné.
-5. Un avis peut être déposé.
+1. La fiche charge les périodes confirmées sans divulguer l’identité des emprunteurs. Le serveur valide les dates et calcule le total en DH.
+2. Une fonction serveur relit la session et enregistre la demande en attente. Le propriétaire peut l’accepter ou la refuser.
+3. À l’acceptation, le serveur contrôle les droits du propriétaire, l’état du matériel et les chevauchements. La vérification des disponibilités et le passage à l’état confirmé sont protégés par la base dans la même opération.
+4. La remise déclenche le contrôle initial et l’ouverture de l’emprunt. La confirmation du retour enregistre `returned_at`, met à jour le passeport et déclenche les invitations à évaluer.
+5. Un défaut empêche la remise en disponibilité jusqu’à la validation administrative après réparation. Les avis restent indépendants de cette décision.
+
+Les conditions et résultats attendus figurent dans le [cahier des charges fonctionnel](06-fonctionnalites.md).
 
 ## Sécurité côté serveur
 Aucune requête de données personnelles n'est faite depuis le navigateur : chaque fonction serveur relit la session (cookie signé), vérifie les droits, puis interroge Neon. Le client ne reçoit que les données autorisées.

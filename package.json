@@ -3,17 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "sideEffects": false,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
-    "dev": "vite dev --port 8080",
+    "dev": "vite dev",
     "build": "vite build && tsc --noEmit",
     "preview": "vite preview",
     "start": "node .output/server/index.mjs",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate",
-    "db:apply": "tsx scripts/apply-migrations.ts",
-    "db:seed": "tsx scripts/seed.ts",
-    "db:setup": "npm run db:apply && npm run db:seed"
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",

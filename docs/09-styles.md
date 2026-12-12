@@ -1,6 +1,6 @@
 # Système de styles
 
-Tout le design de ReLab est défini dans **un seul fichier** : [`src/styles.css`](../src/styles.css). Les composants n'écrivent jamais de couleur en dur — ils utilisent des **jetons de design** (design tokens).
+Le système de styles cible centralise les couleurs dans `src/styles.css`, à créer avec l’interface. Les composants réutilisent les variables du thème.
 
 ## Comment ça marche
 
@@ -23,12 +23,12 @@ Composants
 | `--navy` | `text-navy`, `bg-navy` | Titres et navigation (bleu marine) |
 | `--soft` | `bg-soft` | Fonds de sections (bleu très clair) |
 | `--muted` | `bg-muted`, `text-muted-foreground` | Textes secondaires, zones discrètes |
-| `--accent` | `bg-accent` | Accent violet (badges, mises en avant) |
+| `--accent` | `bg-accent` | Accent violet `#8274C9` (badges, mises en avant) |
 | `--destructive` | `bg-destructive` | Actions dangereuses (suppression) |
 | `--success` / `--warning` | `text-success`, `text-warning` | États de succès et d'avertissement |
 | `--border` | `border` | Bordures des cartes et champs |
 
-Les valeurs sont écrites en **oklch** (format de couleur moderne) dans le bloc `:root`. Un thème sombre existe dans le bloc `.dark`.
+Les valeurs sont à définir en **oklch** dans le bloc `:root`. Un bloc `.dark` peut les remplacer si un thème sombre est ajouté.
 
 ## Les polices
 
@@ -37,7 +37,7 @@ Les valeurs sont écrites en **oklch** (format de couleur moderne) dans le bloc 
 | **Plus Jakarta Sans** | Titres (`h1`–`h4`), via `--font-display` |
 | **Manrope** | Texte courant, via `--font-sans` |
 
-Chargées avec une balise `<link>` dans `src/routes/__root.tsx` (jamais avec `@import` dans le CSS).
+Charger les polices avec une balise `<link>` dans le futur layout `src/routes/__root.tsx`.
 
 ## Ombres et dégradés
 

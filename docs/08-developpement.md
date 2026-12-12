@@ -1,20 +1,23 @@
 # Développement
 
+Le socle technique est disponible. Les commandes qui nécessitent les sources, les migrations ou les tests s’appliqueront une fois ces éléments implémentés.
+
 ## Prérequis
-Node.js 20+ (ou Bun).
+Node.js 24.x et npm.
 
 ## Installation
 ```sh
-npm install
-npm run dev        # http://localhost:8080
+npm ci
 ```
+
+Une fois les routes créées dans `src/`, lancer `npm run dev` pour démarrer sur `http://localhost:8080`.
 
 ## Variables d'environnement
 Fichier `.env` (voir `.env.example`) :
 
 | Variable | Rôle |
 |---|---|
-| `DATABASE_URL` | Chaîne de connexion Neon (utiliser le **pooler**, port `6543`) |
+| `DATABASE_URL` | Chaîne PostgreSQL. Pour Neon avec pooler, utiliser l’hôte avec le suffixe `-pooler` et conserver le port fourni par Neon (`5432` par défaut). |
 | `SESSION_SECRET` | Signature des cookies de session (32 caractères minimum) |
 | `BLOB_READ_WRITE_TOKEN` | Upload des photos vers Vercel Blob |
 | `RESEND_API_KEY` | Envoi des e-mails de vérification et de réinitialisation |
@@ -24,17 +27,13 @@ Sur Vercel, ces variables se définissent dans **Settings → Environment Variab
 
 ## Tests
 ```sh
-npx vitest run
+npm test
 ```
-Les tests (`src/lib/relab.test.ts`) vérifient les règles métier (calcul du prix, dates…).
+Les tests à écrire devront couvrir le calcul du prix, les chevauchements, l’acceptation concurrente des demandes et les transitions de restitution. Voir les [scénarios de recette](06-fonctionnalites.md#scénarios-de-recette).
 
 ## Base de données
-Les changements de schéma sont des fichiers SQL dans `drizzle/migrations/`, appliqués dans l'ordre.
+Une fois le schéma créé dans `src/db/schema.ts`, `npm run db:generate` générera les migrations dans `drizzle/migrations/`. La génération ne nécessite pas de connexion à la base. L’application des migrations et le peuplement des données de démonstration restent à implémenter.
 
-```sh
-npm run db:apply   # applique les migrations sur DATABASE_URL
-npm run db:seed    # insère les données de démonstration
-```
 
 ## Déploiement
-Le projet est déployé sur **Vercel** (plan Hobby, gratuit) : chaque push sur `main` publie en production, chaque branche obtient une URL de préversion. Le plugin Nitro compile le serveur en Vercel Functions. Procédure complète dans [10-deploiement.md](10-deploiement.md).
+Le déploiement cible est **Vercel**. Configurer la branche de production et les préversions une fois le build applicatif vérifié. Voir [10-deploiement.md](10-deploiement.md).

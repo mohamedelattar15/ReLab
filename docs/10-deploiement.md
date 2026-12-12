@@ -1,6 +1,6 @@
 # Déploiement sur Vercel
 
-ReLab tourne **uniquement sur Vercel**, sur le plan **Hobby (gratuit)**. La base de données, le stockage des photos et l'envoi des e-mails sont fournis par le **Marketplace Vercel** : un seul compte, une seule facture (ici, zéro).
+Procédure cible pour déployer ReLab sur **Vercel** une fois l’application implémentée. Les services prévus sont Neon pour la base, Vercel Blob pour les photos et Resend pour les e-mails. Les quotas et conditions des offres doivent être vérifiés avant le déploiement.
 
 ## Architecture d'hébergement
 
@@ -22,13 +22,13 @@ npm run build      # vérifie que le build local passe avant de déployer
 
 `vite.config.ts` doit contenir le plugin `nitro()` : il compile le serveur en Vercel Functions. Vercel détecte ensuite TanStack Start automatiquement (aucune commande de build à saisir).
 
-Node.js **24+** est requis.
+Utiliser Node.js **24.x**.
 
 ## 2. Créer les ressources dans Vercel
 
 1. Pousser le dépôt sur GitHub, puis **Add New → Project** et importer le dépôt.
 2. Dans l'onglet **Storage**, installer **Neon** depuis le Marketplace. Vercel ajoute `DATABASE_URL` au projet.
-3. Toujours dans **Storage**, créer un store **Blob** (accès public). Vercel ajoute `BLOB_READ_WRITE_TOKEN`.
+3. Dans **Storage**, créer un store **Blob** public pour les images destinées au catalogue. Prévoir un accès privé et contrôlé pour les photos des dossiers de contrôle. Vercel fournit le jeton du store dans les variables d’environnement.
 4. Dans **Integrations**, installer **Resend** et ajouter `RESEND_API_KEY`.
 
 ## 3. Variables d'environnement
@@ -37,7 +37,7 @@ Node.js **24+** est requis.
 
 | Variable | Origine |
 |---|---|
-| `DATABASE_URL` | ajoutée par Neon — utiliser la chaîne **pooler** (port `6543`) |
+| `DATABASE_URL` | chaîne fournie par Neon. Utiliser l’hôte `-pooler` pour l’application et le port fourni par Neon (`5432` par défaut). |
 | `BLOB_READ_WRITE_TOKEN` | ajoutée par Vercel Blob |
 | `RESEND_API_KEY` | ajoutée par Resend |
 | `SESSION_SECRET` | à générer : `openssl rand -hex 32` |
@@ -47,12 +47,7 @@ Après toute modification d'une variable, **redéployer** : les déploiements ex
 
 ## 4. Initialiser la base
 
-Depuis un poste local, avec le `.env` renseigné :
-
-```sh
-npm run db:apply   # applique drizzle/migrations sur DATABASE_URL
-npm run db:seed    # données de démonstration (équipements, kits, comptes)
-```
+Une fois le schéma créé, générer les migrations avec `npm run db:generate`. Les scripts d’application et de peuplement restent à créer. Utiliser l’URL de connexion directe recommandée par Neon lors de l’application des migrations.
 
 ## 5. Déployer
 
@@ -72,7 +67,7 @@ Si Vercel ne détecte pas le framework (monorepo, ancien projet), forcer le pres
 
 | Limite | Impact | Contournement |
 |---|---|---|
-| Blob : 2 000 opérations avancées/mois | 1 opération par upload ≈ 60 photos/mois | Compresser, limiter à 3–4 photos par équipement |
+| Blob | Les uploads simples, les envois en plusieurs parties et les autres opérations consomment le quota selon leur type. | Suivre la consommation dans le tableau de bord. |
 | Blob : quota dépassé = blocage 30 jours | Pas de dépassement payant sur Hobby | Surveiller l'usage dans le dashboard |
 | Neon : veille après inactivité | ~1 s à la première requête | Acceptable |
 | 1 membre d'équipe | Un seul compte déploie | Collaborer via GitHub |
@@ -80,4 +75,4 @@ Si Vercel ne détecte pas le framework (monorepo, ancien projet), forcer le pres
 
 ## Coût
 
-**0 $** : Vercel Hobby + Neon Free + Vercel Blob + Resend Free.
+Le déploiement peut rester dans les offres gratuites si l’usage respecte leurs limites. Vérifier les conditions au moment de créer les ressources.

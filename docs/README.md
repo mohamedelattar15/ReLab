@@ -1,5 +1,13 @@
 # Documentation ReLab
 
+## Références du projet
+
+- [Prompt initial](../relab_prompt.md) pour les écrans et les besoins utilisateur.
+- [Présentation de conception](../relab.pdf) pour les règles métier et les algorithmes.
+- [Cahier des charges fonctionnel](06-fonctionnalites.md) pour les parcours et les scénarios de recette.
+
+Le dépôt contient la documentation, les dépendances déclarées et leur configuration. Les sources applicatives, les migrations, les données de démonstration et les tests métier restent à développer.
+
 ## Guides principaux
 
 | Fichier | Contenu |
@@ -9,22 +17,8 @@
 | [03-architecture.md](03-architecture.md) | Organisation du code et flux de données |
 | [04-base-de-donnees.md](04-base-de-donnees.md) | Tables, champs et fonctions |
 | [05-securite.md](05-securite.md) | Authentification, règles d'accès, audit |
-| [06-fonctionnalites.md](06-fonctionnalites.md) | Pages et parcours utilisateur |
+| [06-fonctionnalites.md](06-fonctionnalites.md) | Besoins, parcours, règles métier et scénarios de recette |
 | [07-design.md](07-design.md) | Identité visuelle |
 | [08-developpement.md](08-developpement.md) | Installation, tests, déploiement |
 | [09-styles.md](09-styles.md) | Système de styles : couleurs, polices, ombres, jetons de design |
 | [10-deploiement.md](10-deploiement.md) | Déploiement gratuit sur Vercel (Neon, Blob, Resend) |
-
-## README par dossier du code
-
-Chaque dossier important du projet a aussi son propre README :
-
-| Fichier | Contenu |
-|---|---|
-| [src/README.md](../src/README.md) | Vue d'ensemble du code source |
-| [src/routes/README.md](../src/routes/README.md) | Le routage par fichiers (1 fichier = 1 page) |
-| [src/components/relab/README.md](../src/components/relab/README.md) | Les composants métier ReLab |
-| [src/components/ui/README.md](../src/components/ui/README.md) | Les composants d'interface shadcn/ui |
-| [src/lib/README.md](../src/lib/README.md) | La logique métier et les tests |
-| [src/assets/README.md](../src/assets/README.md) | Les images du matériel |
-| [src/integrations/README.md](../src/integrations/README.md) | La connexion au backend |

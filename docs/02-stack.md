@@ -1,5 +1,7 @@
 # Stack technique
 
+Les dépendances déclarées figurent dans [package.json](../package.json). Les composants d’interface, les intégrations et les services d’hébergement décrits ici font partie de la cible.
+
 ## Frontend
 | Outil | Rôle |
 |---|---|
@@ -8,7 +10,7 @@
 | **TanStack Start v1** | Framework full-stack : routage par fichiers, SSR, fonctions serveur |
 | **TanStack Router** | Navigation typée entre les pages |
 | **TanStack Query** | Chargement, cache et rafraîchissement des données |
-| **Vite 7** | Serveur de développement et build |
+| **Vite 8** | Serveur de développement et build |
 
 ## Style
 | Outil | Rôle |
@@ -24,7 +26,7 @@
 | **Vercel Functions** (Fluid compute) | Exécution du rendu serveur (SSR) et des fonctions serveur |
 | **Neon** (via le Marketplace Vercel) | Base PostgreSQL serverless |
 | **Drizzle ORM + Drizzle Kit** | Accès typé à la base et migrations SQL versionnées (`drizzle/migrations`) |
-| **`@neondatabase/serverless`** | Driver HTTP adapté aux fonctions serverless |
+| **`pg`** | Pilote PostgreSQL déclaré dans le projet pour le runtime Node.js |
 | **Vercel Blob** | Stockage des photos (équipements, passeport) |
 | **Resend** (via le Marketplace Vercel) | E-mails de vérification et de réinitialisation |
 | **Sessions signées + `scrypt`** | Authentification par cookie `httpOnly`, mots de passe hachés |
@@ -33,13 +35,13 @@
 | Outil | Rôle |
 |---|---|
 | **Vitest** | Tests unitaires des règles métier |
-| **ESLint / Prettier** | Qualité et formatage |
+| **ESLint / Prettier (envisagés)** | Qualité et formatage |
 
 ## Pourquoi ce choix ?
 - **Rapide** : SSR + CDN Vercel = pages servies près de l'utilisateur.
-- **Sûr** : les autorisations sont vérifiées côté serveur, dans chaque fonction serveur.
+- **Contrôle des accès** : chaque fonction serveur doit vérifier les autorisations.
 - **Maintenable** : typage de bout en bout.
-- **Gratuit** : hébergement, base, stockage et e-mails sur les plans gratuits de Vercel, Neon et Resend.
+- **Coût de départ limité** : les offres gratuites sont envisageables pour la démonstration, selon les quotas et conditions.
 
 ## Hébergement
-Tout tourne sur **Vercel** (plan Hobby). La base Neon et les e-mails Resend sont installés depuis le **Marketplace Vercel** : un seul compte, une seule facture, et les clés sont ajoutées automatiquement aux variables d'environnement. Détail dans [10-deploiement.md](10-deploiement.md).
+La cible de déploiement est **Vercel**. Neon et Resend seront configurés au moment du déploiement. Détail dans [10-deploiement.md](10-deploiement.md).
