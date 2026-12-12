@@ -1,0 +1,16 @@
+stateDiagram-v2
+  state Emprunt {
+    [*] --> Attente
+    Attente --> Refusee : refus
+    Attente --> Confirmee : acceptation valide
+    Confirmee --> EnCours : remise et contrôle initial
+    EnCours --> Restituee : retour confirmé
+    Restituee --> Invitation : inviter à évaluer
+  }
+  state Equipement {
+    [*] --> Utilisable
+    Utilisable --> Defectueux : défaut
+    Defectueux --> Repare : réparation
+    Repare --> Utilisable : accord administratif
+    Repare --> Defectueux : refus
+  }

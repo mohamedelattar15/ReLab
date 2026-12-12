@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+\node[plain,text width=32mm] (u) at (-5,0) {Compte};
+\node[plain,text width=32mm] (p) at (-5,-1.7) {Profil};
+\node[box,text width=37mm] (e) at (0,0) {Équipement};
+\node[box,text width=37mm] (r) at (0,-2.8) {Réservation};
+\node[plain,text width=34mm] (a) at (5,0) {Validation\\après réparation};
+\node[plain,text width=34mm] (c) at (5,-1.45) {Contrôle};
+\node[plain,text width=34mm] (v) at (5,-2.8) {Avis};
+\draw[line] (u) -- node[hint,above]{1 à n} (e);
+\draw[line] (u) -- node[hint,left]{1 à 1} (p);
+\draw[line] (e) -- node[hint,left]{1 à n} (r);
+\draw[line] (r) -- node[hint,above]{1 à n} (v);
+\draw[line] (r.north east) -- node[hint,above,sloped]{1 à n} (c.south west);
+\draw[line] (e.east) -- node[hint,above]{1 à n} (a.west);
+\draw[line] (u.west) -- ++(-0.6,0) |- node[hint,pos=.83,below]{emprunteur, 1 à n} (r.west);
+\end{tikzpicture}

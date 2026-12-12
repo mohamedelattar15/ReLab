@@ -1,0 +1,8 @@
+erDiagram
+  COMPTE ||--|| PROFIL : associe
+  COMPTE ||--o{ EQUIPEMENT : possede
+  COMPTE ||--o{ RESERVATION : emprunte
+  EQUIPEMENT ||--o{ RESERVATION : concerne
+  RESERVATION ||--o{ CONTROLE : trace
+  RESERVATION ||--o{ AVIS : motive
+  EQUIPEMENT ||--o{ VALIDATION : enregistre

@@ -1,0 +1,75 @@
+\clearpage
+\section{Algorithmes du cycle de prêt}
+\label{sec:algorithmes}
+Les algorithmes ci-dessous transcrivent les règles du cahier des charges en procédures de conception. Ils ne correspondent pas à du code exécuté \autocite{relab}.
+
+\subsection{A1 — Disponibilité et montant}
+\shortlabel{Objectif et interface.} Pour un équipement, deux bornes et un tarif journalier, renvoyer l’admissibilité du créneau et son total, ou un motif de rejet. Les dates doivent être interprétables dans un calendrier commun, le tarif doit être non négatif et le matériel empruntable.
+\begin{pseudo}
+\stepalgo{01}{Valider les dates et normaliser l’intervalle selon la convention retenue.}
+\stepalgo{02}{Rejeter une période vide, inversée ou située hors des limites admises.}
+\stepalgo{03}{Chercher un chevauchement avec les intervalles bloquants du matériel.}
+\stepalgo{04}{Si un chevauchement existe, renvoyer « indisponible ». Sinon, renvoyer le tarif multiplié par le nombre de jours facturables.}
+\end{pseudo}
+\shortlabel{Postcondition.} Aucun état modifié. La réponse reflète l’instant de la lecture et sera revérifiée à l’acceptation. Pour une convention semi-ouverte \([d,f[\), un conflit existe si \(d_1<f_2\) et \(d_2<f_1\). Ce choix est une option à valider pour le calendrier et la facturation. Pour une lecture linéaire de \(n\) intervalles, le pire cas est \(O(n)\) en temps et \(O(1)\) en mémoire de travail si les résultats sont parcourus en flux. Le plan d’exécution SQL et son coût ne sont pas mesurés \autocite{ranges}.
+
+\subsection{A2 — Création d’une demande}
+\shortlabel{Objectif et interface.} À partir de la session, du matériel et des dates, produire une demande en attente ou un rejet. Le demandeur doit être connecté et différent du propriétaire.
+\begin{pseudo}
+\stepalgo{01}{Identifier l’emprunteur depuis la session et relire le propriétaire et le tarif.}
+\stepalgo{02}{Appliquer A1. Si le créneau est recevable, enregistrer la demande en attente.}
+\stepalgo{03}{Après validation de l’écriture, signaler la demande au propriétaire.}
+\end{pseudo}
+\shortlabel{Postcondition.} Une demande en attente ne réserve aucun jour. Le serveur ignore un montant ou une identité fournis par le client et utilise ses propres données. L’échec d’une notification ne doit pas fabriquer une confirmation.
+
+\shortlabel{Cas limites et tests prévus.} Créneaux adjacents, réservation gratuite, chevauchement partiel ou total, dates invalides, demande pour son propre matériel et demandes en attente sur des périodes identiques. Une demande recevable peut devenir indisponible avant la confirmation.
+\clearpage
+\subsection{A3 — Décision du propriétaire et concurrence}
+\shortlabel{Objectif et interface.} Traiter une décision pour une demande donnée. L’acteur doit être le propriétaire de l’équipement, et la demande doit exister et être encore en attente. La sortie est une confirmation, un refus ou un motif de conflit.
+\begin{pseudo}
+\stepalgo{01}{Ouvrir une transaction. Verrouiller la ligne équipement, puis relire et verrouiller la demande dans le même ordre pour chaque opération concurrente.}
+\stepalgo{02}{Contrôler la session et l’état. En cas de refus, enregistrer le refus et valider.}
+\stepalgo{03}{Pour une acceptation, relire l’état du matériel et interroger les créneaux bloquants. Si le contrôle échoue, ne pas confirmer et renvoyer un conflit.}
+\stepalgo{04}{Enregistrer le passage à « confirmée », puis valider la transaction.}
+\stepalgo{05}{Informer les parties après validation, selon le résultat.}
+\end{pseudo}
+\figrelab{sequence}{fig:sequence}{Séquence de réservation et conflit entre deux acceptations.}
+\shortlabel{Cohérence.} La figure~\ref{fig:sequence} suppose deux transactions sur le même équipement, au niveau \texttt{READ COMMITTED}, et une nouvelle lecture des créneaux après acquisition du verrou. La seconde transaction attend, puis voit la réservation confirmée par la première. Tous les chemins qui modifient l’occupation ou l’état opérationnel doivent respecter le même protocole. Une contrainte d’exclusion PostgreSQL sur équipement et plage, limitée aux états bloquants, est une défense supplémentaire à évaluer lors du schéma \autocite{locking,ranges}.
+
+\shortlabel{Postcondition et tests prévus.} Au plus une confirmation pour deux intervalles incompatibles. Tester avec deux connexions réelles, une décision répétée, un acteur non propriétaire et un échec de transaction. Les notifications de succès ne doivent suivre qu’une transaction validée. Le coût dépend des index, de la contention et du nombre de créneaux.
+\clearpage
+\subsection{A4 — Remise, restitution et remise en disponibilité}
+\shortlabel{Objectif et interface.} Enregistrer les contrôles et maintenir des états cohérents pour une réservation, son équipement et les acteurs autorisés. La remise requiert une réservation confirmée. Le retour requiert un emprunt en cours. L’approbation après réparation relève de l’administrateur \autocite{relab}.
+\begin{pseudo}
+\stepalgo{01}{À la remise, enregistrer l’état initial et les accessoires, puis passer l’emprunt à « en cours ».}
+\stepalgo{02}{Au retour, comparer l’état et les accessoires au contrôle initial. Tracer l’anomalie si nécessaire avant de conclure le contrôle.}
+\stepalgo{03}{À la confirmation du retour, enregistrer la date et mettre à jour l’historique. Inviter à évaluer indépendamment du sort du matériel.}
+\stepalgo{04}{Si un défaut empêche l’usage, maintenir le matériel indisponible. Après réparation, enregistrer la décision administrative.}
+\stepalgo{05}{Rouvrir à la réservation uniquement si le matériel est utilisable et si la validation requise a été accordée.}
+\end{pseudo}
+\figrelab{cycle}{fig:cycle}{Cycle de l’emprunt et états opérationnels de l’équipement.}
+\shortlabel{Postconditions.} La figure~\ref{fig:cycle} sépare la restitution de l’état opérationnel. Un matériel utilisable peut encore avoir des créneaux déjà réservés. Un refus de validation maintient l’indisponibilité. Les avis sont réservés aux participants du retour confirmé.
+
+\shortlabel{Cas limites et tests prévus.} Retour répété, accessoire manquant, réparation sans validation, refus administratif, retour clôturé sans avis. Le traitement d’une réservation future déjà confirmée et devenue impossible reste à définir, notamment le statut, l’alerte et la possibilité de replanifier.
+\clearpage
+\subsection{A5 — Passeport QR et séparation des accès}
+\shortlabel{Objectif et interface.} Résoudre un identifiant public d’équipement et produire une vue autorisée de son historique. Un identifiant inconnu doit renvoyer une réponse maîtrisée. L’identifiant du QR code désigne une ressource et ne prouve aucun droit d’accès.
+\begin{pseudo}
+\stepalgo{01}{Valider le format de l’identifiant et rechercher l’équipement publié.}
+\stepalgo{02}{Construire côté serveur la projection publique en autorisant explicitement les champs exposés.}
+\stepalgo{03}{Inclure l’état publié, les photos publiques et les événements anonymisés autorisés.}
+\stepalgo{04}{Pour un accès à un dossier privé, relire la session et appliquer les droits propres au dossier avant toute réponse.}
+\stepalgo{05}{Renvoyer les champs autorisés ou une réponse d’accès refusé selon le chemin.}
+\end{pseudo}
+\shortlabel{Postconditions.} La vue publique ne révèle ni identité ni coordonnées des emprunteurs, ni observations ou photos privées. La vérification n’est pas déléguée à l’interface. L’historique doit conserver la traçabilité tout en limitant les informations exposées \autocite{relab}.
+
+\subsection{A6 — Avis après retour}
+\shortlabel{Objectif et interface.} Pour une réservation restituée, un auteur, une cible et une note, enregistrer un avis valide ou refuser la demande. Le serveur déduit les cibles possibles de la réservation, vérifie la note et protège l’unicité de l’avis par auteur et cible.
+\begin{pseudo}
+\stepalgo{01}{Relire la session et vérifier que l’auteur participe à la réservation restituée.}
+\stepalgo{02}{Vérifier la cible autorisée et la note de 1 à 5.}
+\stepalgo{03}{Créer l’avis sous la contrainte d’unicité ou renvoyer un résultat de doublon.}
+\end{pseudo}
+\shortlabel{Postcondition.} L’enregistrement ne modifie ni l’état de l’emprunt ni celui de l’équipement. La notification automatique après retour invite l’emprunteur à évaluer le matériel et permet aussi l’évaluation réciproque des étudiants.
+
+\shortlabel{Cas limites et tests prévus.} QR inconnu, lecture anonyme d’un dossier privé, avis d’un tiers, note hors limites, doublon concurrent et retour clôturé sans avis. Les opérations A4 à A6 dépendent d’accès à la base et éventuellement de services externes. Aucun coût asymptotique global ni temps de réponse n’est affirmé.

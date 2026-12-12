@@ -1,0 +1,14 @@
+\begin{tikzpicture}
+\node[plain,text width=28mm] (a) at (0,0) {Demandes A et B};
+\node[plain,text width=30mm] (p) at (4.1,0) {Propriétaire};
+\node[plain,text width=32mm] (s) at (8.6,0) {Serveur};
+\node[plain,text width=30mm] (d) at (13.0,0) {PostgreSQL};
+\foreach \n in {a,p,s,d}{\draw[densely dashed,mutedink] (\n.south) -- ++(0,-4.7);}
+\draw[line] (0,-0.85) -- node[hint,above]{Créer deux demandes, même créneau} (8.6,-0.85);
+\draw[line] (8.6,-1.4) -- node[hint,above]{Insérer en attente} (13,-1.4);
+\draw[line] (4.1,-1.95) -- node[hint,above]{Accepter A et B} (8.6,-1.95);
+\draw[line] (8.6,-2.53) -- node[hint,above]{T1 verrouille, T2 attend} (13,-2.53);
+\draw[line] (13,-3.14) -- node[hint,above]{T1 valide A} (8.6,-3.14);
+\draw[line] (13,-3.77) -- node[hint,above]{T2 relit et voit A} (8.6,-3.77);
+\draw[line] (8.6,-4.43) -- node[hint,above]{A confirmée, B en conflit} (0,-4.43);
+\end{tikzpicture}

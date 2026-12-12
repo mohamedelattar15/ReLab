@@ -1,0 +1,12 @@
+\begin{tikzpicture}
+\node[box,text width=25mm] (a) at (0,0) {Révision\\Git};
+\node[box,text width=26mm] (b) at (3.1,0) {Installation\\verrouillée};
+\node[box,text width=26mm] (c) at (6.2,0) {Types, tests\\et build};
+\node[box,text width=27mm] (d) at (9.3,0) {Prévisualisation\\et recette};
+\node[box,text width=24mm] (e) at (12.4,0) {Mise en\\service};
+\draw[line] (a) -- (b);
+\draw[line] (b) -- (c);
+\draw[line] (c) -- (d);
+\draw[line] (d) -- (e);
+\node[hint] at (6.2,-0.95) {Production après contrôle des ressources, des migrations et de la recette};
+\end{tikzpicture}

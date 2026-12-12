@@ -1,0 +1,12 @@
+\begin{tikzpicture}
+\node[plain,text width=75mm] (web) at (0,0) {Navigateur\\Interface React et routes TanStack};
+\node[box,text width=79mm] (srv) at (0,-2.0) {Fonctions serveur et rendu SSR\\Session, autorisations, disponibilité};
+\node[box,text width=36mm] (db) at (-5,-4.0) {PostgreSQL / Neon\\Drizzle et pilote \texttt{pg}};
+\node[box,text width=36mm] (blob) at (0,-4.0) {Vercel Blob\\Photos};
+\node[box,text width=36mm] (mail) at (5,-4.0) {Resend\\E-mails};
+\draw[line] (web) -- node[hint,right]{HTTPS et cookie de session} (srv);
+\draw[line] (srv.south) -- ++(0,-0.35) -| (db.north);
+\draw[line] (srv.south) -- (blob.north);
+\draw[line] (srv.south) -- ++(0,-0.35) -| (mail.north);
+\node[hint] at (0,-5.0) {Services cibles, accès aux données et aux secrets depuis le serveur};
+\end{tikzpicture}

@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=23mm,headheight=15pt]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\newif\ifrelabbiber
+\IfFileExists{logreq.sty}{\relabbibertrue}{\relabbiberfalse}
+\ifdefined\RelabUseBibTeX\relabbiberfalse\fi
+\ifrelabbiber
+  \usepackage[backend=biber,style=numeric,sorting=none,giveninits=true,maxbibnames=4]{biblatex}
+  \addbibresource{references.bib}
+  \AtEveryBibitem{\clearfield{howpublished}}
+\else
+  \newcommand{\autocite}[2][]{\if\relax\detokenize{#1}\relax\cite{#2}\else\cite[#1]{#2}\fi}
+\fi
+\definecolor{navy}{HTML}{173B67}
+\definecolor{blue}{HTML}{2860A6}
+\definecolor{pale}{HTML}{EAF3FC}
+\definecolor{mutedink}{HTML}{41546A}
+\hypersetup{colorlinks=true,linkcolor=navy,urlcolor=blue,citecolor=blue,
+  pdftitle={ReLab — Rapport technique et algorithmique},pdfauthor={Équipe ReLab}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{navy}{ReLab}}
+\fancyhead[R]{\small\textcolor{mutedink}{Rapport technique et algorithmique}}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setcounter{tocdepth}{1}
+\raggedbottom
+\newcommand{\shortlabel}[1]{\textcolor{navy}{\textbf{#1}}}
+\newcommand{\figrelab}[3]{%
+  \par\medskip\refstepcounter{figure}\label{#2}%
+  \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#3}%
+  {\centering\input{figures/#1}\par}%
+  \smallskip{\small\textbf{Figure \thefigure.} #3\par}\medskip}
+\newcommand{\tabrelab}[3]{%
+  \par\medskip\refstepcounter{table}\label{#1}%
+  \addcontentsline{lot}{table}{\protect\numberline{\thetable}#2}%
+  {\small\textbf{Tableau \thetable.} #2\par\smallskip #3\par}\medskip}
+\newcommand{\stepalgo}[2]{\par\noindent\makebox[2em][l]{\textcolor{blue}{#1}}\parbox[t]{\dimexpr\linewidth-2em\relax}{#2}}
+\newenvironment{pseudo}{\par\smallskip\begin{quote}\small\setlength{\parskip}{1pt}}{\end{quote}\par\smallskip}
+\tikzset{
+  box/.style={draw=navy,fill=pale,rounded corners=2pt,align=center,minimum height=9mm,inner xsep=5pt,inner ysep=4pt,font=\small},
+  plain/.style={box,fill=white},
+  line/.style={-{Latex[length=2mm]},draw=navy,semithick},
+  hint/.style={font=\scriptsize,text=mutedink,fill=white,inner sep=1.5pt,align=center}
+}
+\begin{document}
+\thispagestyle{empty}
+\vspace*{21mm}
+{\color{navy}\large Projet universitaire \enspace\textbar\enspace Cycle ingénieur\par}
+\vspace{13mm}
+{\color{navy}\fontsize{48}{52}\selectfont\bfseries ReLab\par}
+\vspace{4mm}
+{\color{blue}\rule{\linewidth}{1.4pt}\par}
+\vspace{7mm}
+{\LARGE\bfseries Rapport technique et algorithmique\par}
+\vspace{4mm}
+{\large Conception d’une plateforme de partage et de location de matériel universitaire\par}
+\vspace{22mm}
+\textbf{Équipe ReLab}\par
+Sara Hichami, Amal Ahdadou, Rawya Elaazzaoui,\par
+Chaimae Ahizoune et Aya Chatt\par
+\medskip
+\textbf{Encadrant}\quad Noufal Sefiani\par
+\textbf{Année universitaire}\quad 2026–2027
+\vfill
+{\small Audit du dépôt au 12 décembre 2026\quad\textbullet\quad Révision \texttt{83d9699}\par}
+\clearpage
+{\small\setlength{\parskip}{1pt}
+\tableofcontents
+\listoffigures
+\listoftables
+}
+\clearpage
+\input{chapters/01-perimetre}
+\input{chapters/02-architecture}
+\input{chapters/03-algorithmes}
+\input{chapters/04-validation}
+\input{chapters/05-propriete}
+\clearpage
+\begingroup
+\small
+\ifrelabbiber
+  \setlength{\bibitemsep}{2pt}
+  \printbibliography[heading=bibintoc,title={Bibliographie et sources}]
+\else
+  \renewcommand{\refname}{Bibliographie et sources}
+  \phantomsection
+  \addcontentsline{toc}{section}{Bibliographie et sources}
+  \bibliographystyle{unsrt}
+  \bibliography{references}
+\fi
+\endgroup
+\end{document}

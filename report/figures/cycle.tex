@@ -1,0 +1,21 @@
+\begin{tikzpicture}
+\node[box,text width=25mm] (a) at (0,0) {Attente};
+\node[box,text width=25mm] (b) at (4.2,0) {Confirmée};
+\node[box,text width=25mm] (c) at (8.4,0) {En cours};
+\node[box,text width=25mm] (d) at (12.6,0) {Restituée};
+\node[plain,text width=25mm] (r) at (0,-1.3) {Refusée};
+\node[plain,text width=31mm] (v) at (12.6,-1.3) {Inviter à évaluer};
+\draw[line] (a) -- node[hint,above]{accepter} (b);
+\draw[line] (b) -- node[hint,above]{remettre} (c);
+\draw[line] (c) -- node[hint,above]{confirmer\\le retour} (d);
+\draw[line] (a) -- (r);
+\draw[line] (d) -- (v);
+\node[box,text width=27mm] (x) at (0,-2.9) {Utilisable};
+\node[box,text width=27mm] (y) at (4.2,-2.9) {Défectueux};
+\node[box,text width=31mm] (z) at (8.4,-2.9) {Réparé, attente\\de validation};
+\draw[line] (x) -- node[hint,above]{défaut} (y);
+\draw[line] (y) -- node[hint,above]{réparation} (z);
+\draw[line] (z.south) -- ++(0,-0.7) -| node[hint,pos=.55,below]{accord administratif} (x.south);
+\draw[line] (z.north) -- ++(0,0.45) -| node[hint,pos=.55,above]{refus} (y.north);
+\node[hint,align=left] at (12.5,-2.9) {La disponibilité dépend\\aussi des créneaux\\déjà occupés.};
+\end{tikzpicture}

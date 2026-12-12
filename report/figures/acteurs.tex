@@ -1,0 +1,14 @@
+\begin{tikzpicture}[node distance=10mm and 12mm]
+\node[plain,text width=32mm] (v) {Visiteur};
+\node[plain,text width=32mm,below=of v] (b) {Étudiant\\emprunteur};
+\node[plain,text width=32mm,below=of b] (p) {Étudiant\\propriétaire};
+\node[plain,text width=32mm,below=of p] (a) {Administrateur};
+\node[box,text width=80mm,right=of v] (cv) {Consulter le catalogue, les fiches,\\les kits et le passeport};
+\node[box,text width=80mm,right=of b] (cb) {Demander un créneau, suivre son prêt,\\restituer et évaluer};
+\node[box,text width=80mm,right=of p] (cp) {Publier le matériel, décider d’une demande,\\contrôler la remise et confirmer le retour};
+\node[box,text width=80mm,right=of a] (ca) {Examiner le dossier et valider la remise\\en disponibilité après réparation};
+\draw[line] (v) -- (cv);
+\draw[line] (b) -- (cb);
+\draw[line] (p) -- (cp);
+\draw[line] (a) -- (ca);
+\end{tikzpicture}

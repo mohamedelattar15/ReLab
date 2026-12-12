@@ -1,0 +1,62 @@
+\clearpage
+\section{Méthode, validation et déploiement}
+\subsection{Méthode de conception et de développement}
+Le prompt décrit les écrans et le besoin. La présentation distingue six étapes du cycle. Le cahier des charges les relie aux acteurs, aux droits et aux scénarios de recette. L’implémentation pourra suivre des tranches qui laissent chacune un parcours vérifiable \autocite{relab}.
+
+\begin{enumerate}
+\item \textbf{Base du parcours.} Définir les comptes, l’accès par session et un catalogue de démonstration. Vérifier qu’un étudiant peut consulter les fiches sans lire le profil d’autrui.
+\item \textbf{Créneaux et décision.} Fixer les conventions de dates, implémenter A1 à A3 et exercer la confirmation concurrente sur deux connexions à une base de test.
+\item \textbf{Traçabilité et retour.} Implémenter A4 à A6 avec contrôles de remise, passeport filtré, défauts et avis après confirmation du retour.
+\item \textbf{Exploitation.} Répéter la recette sur une prévisualisation, puis vérifier la configuration de production et l’application des migrations.
+\end{enumerate}
+
+\shortlabel{Sécurité cible.} Vérifier la session et l’autorisation à chaque opération serveur. Prévoir le hachage des mots de passe avec \texttt{scrypt}, un cookie signé \texttt{HttpOnly} et \texttt{Secure} en HTTPS, et des jetons de réinitialisation à durée limitée et à usage unique. Les photos privées doivent rester derrière un contrôle d’accès. La validation de format et de taille s’effectue à l’entrée.
+
+\shortlabel{Intégrité et audit.} La cohérence des transitions ne dépend pas de l’affichage du navigateur. Chaque contrôle ou décision nécessite un lien vers l’acteur et l’objet concernés. L’application ne doit pas publier de coordonnées dans le passeport ni inscrire de secrets dans les journaux.
+
+\shortlabel{Critère de livraison.} Chaque tranche doit satisfaire une action du cahier des charges avec au moins une preuve observable adaptée. Pour la réservation, un test unitaire de chevauchement ne remplace pas le test de concurrence en base. Pour le passeport, la preuve attendue porte sur les champs réellement retournés à un visiteur.
+\clearpage
+\subsection{Scénarios et preuves attendues}
+Vitest est configuré. Les scénarios du tableau~\ref{tab:recette} sont proposés pour l’application future. Ils ne constituent pas des résultats d’exécution \autocite{relab,vitest}.
+
+\tabrelab{tab:recette}{Matrice de validation des règles principales}{
+\begin{tabularx}{\linewidth}{@{}p{14mm}p{63mm}X@{}}
+\toprule
+Règle & Cas à exercer & Résultat attendu \\
+\midrule
+A1 & Bornes adjacentes, dates inversées, tarif nul. & Résultat conforme à la convention validée. Une période invalide est rejetée. \\
+A2 & Montant falsifié, accès anonyme ou deux demandes en attente. & Montant serveur, accès refusé au tiers, aucun créneau bloqué. \\
+A3 & Deux acceptations concurrentes sur le même créneau et deux connexions distinctes. & Une seule confirmation, un conflit explicite et un calendrier cohérent. \\
+A4 & Retour avec défaut, réparation, validation refusée puis accordée. & Indisponibilité jusqu’à l’accord, décisions traçables et avis indépendants. \\
+A5 & QR public, accès d’un autre étudiant et preuve privée. & Vue publique filtrée et accès privé refusé au tiers. \\
+A6 & Retour clôturé sans avis, tentative d’avis avant restitution, doublon. & Clôture conservée, avis interdit avant retour, unicité appliquée. \\
+\bottomrule
+\end{tabularx}}
+
+\shortlabel{Pyramide de validation.} Privilégier les tests unitaires pour les calculs et états purs. Utiliser PostgreSQL pour les tests d’intégration de contraintes et de concurrence. Réserver les tests de bout en bout aux parcours essentiels, de la demande au retour.
+
+\shortlabel{Bilan vérifié.} Les fichiers de configuration passent la vérification TypeScript locale avec \texttt{tsc --noEmit --incremental false}. Les dépendances citées au tableau~\ref{tab:stack} ont été rapprochées du verrou et des paquets présents. Il n’existe pas encore de suite métier, de relevé de performances ni de recette de déploiement dans le dépôt audité.
+\clearpage
+\subsection{Intégration et déploiement cibles}
+\figrelab{pipeline}{fig:pipeline}{Pipeline cible de vérification et de mise en service.}
+La figure~\ref{fig:pipeline} présente une séquence proposée. La configuration disponible ne prouve aucune mise en service. Une fois le code et les migrations présents, les mêmes commandes doivent être exécutées en local et en intégration continue avant la prévisualisation \autocite{relab,vercel}.
+
+\begin{enumerate}
+\item Installer la version verrouillée des dépendances avec \texttt{npm ci} sous Node.js 24.
+\item Vérifier les types, exécuter les tests et construire le projet. Contrôler le rendu serveur et les parcours critiques sur une URL de prévisualisation.
+\item Préparer l’environnement de production et ses secrets côté serveur. Séparer les données de test de la production et restreindre les accès de la base et du stockage.
+\item Appliquer les migrations avec la procédure documentée, vérifier les contraintes, puis effectuer la mise en service uniquement après une recette concluante.
+\end{enumerate}
+
+\tabrelab{tab:ouvert}{Décisions ouvertes et conséquences}{
+\begin{tabularx}{\linewidth}{@{}p{56mm}X@{}}
+\toprule
+Décision & Conséquence sur la réalisation \\
+\midrule
+Bornes et jours facturés & Affecte le calcul du total, les créneaux adjacents, les contraintes SQL et les tests. \\
+Défaut et réservation future confirmée & Affecte les états, le calendrier, la replanification et les notifications. \\
+Procédure d’administration & Affecte les droits, la route de contrôle et le journal des décisions. \\
+\bottomrule
+\end{tabularx}}
+
+Ces choix doivent être validés avec l’équipe avant leur traduction en code ou en migrations.

@@ -1,0 +1,12 @@
+sequenceDiagram
+  participant E as Demandes A et B
+  participant P as Propriétaire
+  participant S as Serveur
+  participant D as PostgreSQL
+  E->>S: Créer A et B, même créneau
+  S->>D: Insérer les demandes en attente
+  P->>S: Accepter A et B
+  S->>D: T1 verrouille, T2 attend
+  D-->>S: T1 valide A
+  D-->>S: T2 relit et trouve A
+  S-->>E: A confirmée, B en conflit

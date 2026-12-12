@@ -1,0 +1,5 @@
+flowchart TB
+  C["Navigateur · React et routes TanStack"] -->|HTTPS et cookie de session| S["Fonctions serveur · SSR, session et autorisations"]
+  S --> D["PostgreSQL / Neon · Drizzle et pg"]
+  S --> B["Vercel Blob · photos"]
+  S --> R["Resend · e-mails"]

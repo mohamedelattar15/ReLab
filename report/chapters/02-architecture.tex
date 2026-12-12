@@ -1,0 +1,38 @@
+\clearpage
+\section{Architecture et technologies}
+\figrelab{architecture}{fig:architecture}{Architecture cible et frontières d’accès.}
+Dans la figure~\ref{fig:architecture}, le navigateur dialogue avec les routes et fonctions serveur. La session identifie l’utilisateur. Les fonctions serveur filtrent les données et appliquent les règles avant tout accès à PostgreSQL. Le stockage des photos et l’envoi d’e-mails sont isolés derrière des intégrations serveur \autocite{relab,tanstack}.
+
+\tabrelab{tab:stack}{Technologies du socle et services cibles}{
+\begin{tabularx}{\linewidth}{@{}p{28mm}p{61mm}X@{}}
+\toprule
+Couche & Dépendances verrouillées et présentes & Usage visé \\
+\midrule
+Interface & React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 & Pages et présentation. \\
+Routage et build & TanStack Start 1.169.5, Vite 8.3.8, Nitro 3.0.261103-rc & Routes, rendu serveur et packaging. \\
+Données & Drizzle ORM 0.45.4, Drizzle Kit 0.31.11 et \texttt{pg} 8.23.1 & Accès à PostgreSQL et migrations futures. \\
+Validation & Vitest 5.1.0 & Exécution des futurs tests métier. \\
+Services cibles & Neon, Vercel Functions et Blob, Resend & Hébergement, photos et e-mails. \\
+\bottomrule
+\end{tabularx}}
+
+\shortlabel{Rôle de Drizzle.} L’ORM fournit une interface de requêtes typée. Les contraintes critiques de concurrence doivent aussi être protégées dans la base \autocite{drizzle,ranges}.
+\clearpage
+\subsection{Modèle de données logique}
+\figrelab{donnees}{fig:donnees}{Modèle entité-association cible, cardinalités principales.}
+La figure~\ref{fig:donnees} résume les entités du modèle logique, sans présumer de la forme définitive des migrations. Une réservation rattache un équipement à un emprunteur et au propriétaire concerné. Un contrôle trace une remise ou un retour. Une validation administrative après réparation doit être attribuable à son auteur \autocite{relab}.
+
+\tabrelab{tab:donnees}{Données et contraintes à traduire dans le schéma}{
+\begin{tabularx}{\linewidth}{@{}p{32mm}X@{}}
+\toprule
+Entité & Données et contrainte principale \\
+\midrule
+Compte et profil & E-mail de connexion unique, mot de passe haché, profil relié au compte. \\
+Équipement & Identifiant public stable, propriétaire, tarif en DH, état et accessoires. \\
+Réservation & Équipement, parties, période, état, montant et date de retour. L’intervalle bloquant est protégé contre le chevauchement. \\
+Contrôle et décision & Réservation ou équipement de référence, observations, pièces privées éventuelles et acteur. \\
+Avis & Réservation restituée, auteur, cible et note de 1 à 5. Un avis par auteur et par cible pour cette réservation. \\
+\bottomrule
+\end{tabularx}}
+
+\shortlabel{Invariant d’historique.} Une remise, un retour et une décision administrative doivent rester distincts et attribuables. Le passeport public est une projection filtrée de cet historique. Les coordonnées, les identités d’emprunteurs et les preuves privées en sont exclues.
