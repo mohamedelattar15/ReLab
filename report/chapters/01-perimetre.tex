@@ -1,13 +1,13 @@
 \section{Problème, objectifs et périmètre}
 \label{sec:perimetre}
-Des étudiants ont besoin ponctuellement d’équipements pour leurs projets de laboratoire, alors que du matériel compatible reste inutilisé chez d’autres étudiants. ReLab propose de rapprocher ces besoins et ces disponibilités à travers un catalogue, un calendrier de réservation et un historique des emprunts. Le périmètre initial comprend notamment les cartes Arduino, les capteurs, les instruments de mesure et les kits de projet \autocite{relab}.
+Pour réaliser un projet de laboratoire, un étudiant peut avoir besoin d’une carte Arduino, d’un capteur ou d’un instrument de mesure pendant quelques jours. ReLab doit lui permettre de trouver ce matériel auprès d’un autre étudiant, de demander un créneau et de suivre l’emprunt jusqu’au retour \autocite{relab}.
 
-\shortlabel{Objectif opérationnel.} Permettre à un étudiant de trouver du matériel, de demander un créneau et de restituer l’équipement avec une trace du retour. Pour le propriétaire, la plateforme doit rendre visibles les demandes, les créneaux confirmés et l’état de son matériel.
+Le catalogue répond au besoin de recherche. Le calendrier distingue les demandes des créneaux confirmés. À la remise et au retour, le propriétaire consigne l’état du matériel pour conserver une trace exploitable en cas d’anomalie.
 
-\shortlabel{Indicateur proposé.} Compter chaque semaine les emprunts dont le retour a été confirmé. Aucun résultat d’usage ne peut être calculé au stade actuel.
+L’indicateur proposé est le nombre d’emprunts dont le retour est confirmé chaque semaine. Il pourra être calculé lorsque l’application enregistrera ces confirmations.
 
 \subsection{Périmètre vérifié}
-L’analyse porte sur le dépôt local à la révision \texttt{83d9699}, le prompt d’origine, la présentation algorithmique et les guides du dépôt. La documentation fonctionnelle réunit les écrans demandés et les règles de la présentation. Le dépôt contient un socle de configuration et un verrou de dépendances. Il ne comprend pas encore de sources applicatives, de schéma Drizzle, de migrations ni de tests métier \autocite{relab}.
+L’audit porte sur le dépôt local à la révision \texttt{83d9699}, le prompt initial, la présentation algorithmique et les guides. Le prompt précise les écrans attendus. La présentation décrit les décisions du cycle de prêt, que le cahier des charges traduit en parcours et en critères de recette. Les fichiers de configuration et le fichier de verrouillage permettent de vérifier le socle technique. Les sources applicatives, le schéma Drizzle, les migrations et les tests métier restent à écrire \autocite{relab}.
 
 \tabrelab{tab:statuts}{Statut des éléments du rapport}{
 \begin{tabularx}{\linewidth}{@{}p{28mm}X@{}}
@@ -20,20 +20,18 @@ Décision ouverte & Bornes des périodes et jours facturés, sort d’une réser
 \bottomrule
 \end{tabularx}}
 
-\shortlabel{Lecture des schémas.} Les figures décrivent des comportements attendus. Elles servent à préparer l’implémentation et la recette, sans attester d’un service déployé.
+Les figures suivent cette distinction. Elles décrivent les échanges et les états que l’implémentation devra reproduire.
 \clearpage
 \section{Besoins fonctionnels et acteurs}
 \subsection{Consultation, compte et suivi}
-Le visiteur consulte l’accueil, le catalogue, les fiches, les kits et le passeport public. Le catalogue indique la photo, le tarif en dirhams marocains (DH) ou la gratuité, la disponibilité et la note. La fiche détaille l’état, les accessoires, les avis et le calendrier. L’interface est prévue en français.
+Le visiteur peut consulter l’accueil, le catalogue, les fiches, les kits et le passeport public. Dans l’interface prévue en français, la carte d’un équipement indique sa photo, sa disponibilité, sa note et son prix en dirhams marocains (DH), ou la mention « Gratuit ». La fiche précise son état, ses accessoires, ses avis et les créneaux occupés.
 
 L’étudiant crée un compte, se connecte et peut réinitialiser son mot de passe. Son espace affiche son profil, ses demandes, ses emprunts, ses équipements et ses avis. Le serveur limite cet accès au titulaire du compte. Un même étudiant peut emprunter le matériel d’autrui et publier le sien \autocite{relab}.
 
 \figrelab{acteurs}{fig:acteurs}{Cas d’utilisation et responsabilités des acteurs.}
-La figure~\ref{fig:acteurs} distingue la consultation publique des opérations réservées aux participants. L’emprunteur peut soumettre une demande, le propriétaire peut l’accepter ou la refuser, et seul un administrateur habilité valide la remise en disponibilité après réparation. Les deux participants peuvent déposer les avis pour lesquels ils sont éligibles.
+La figure~\ref{fig:acteurs} répartit les actions selon les droits de chaque rôle. Par exemple, l’emprunteur peut demander un créneau et suivre le retour. La décision de réservation et la confirmation du retour relèvent du propriétaire. Après une réparation, seul un administrateur habilité valide la remise en disponibilité.
 
 \subsection{Règles transversales}
-\begin{itemize}
-\item Une demande en attente ne bloque aucun créneau. Un créneau bloqué résulte d’une réservation confirmée ou d’un emprunt en cours.
-\item Le montant et les autorisations sont recalculés ou contrôlés côté serveur à partir des données de référence.
-\item La confirmation du retour déclenche l’invitation à évaluer. L’absence d’avis ne bloque ni la clôture ni le traitement de l’état du matériel.
-\end{itemize}
+Une demande en attente laisse le créneau libre. Une réservation confirmée ou un emprunt en cours le bloque. Le serveur calcule le montant à partir du tarif enregistré et contrôle les droits à chaque opération.
+
+La confirmation du retour déclenche l’invitation à évaluer. Les participants peuvent ensuite déposer les avis auxquels ils ont droit. La clôture et la décision sur l’état du matériel sont indépendantes de leur réponse.

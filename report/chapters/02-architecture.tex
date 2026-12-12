@@ -1,7 +1,9 @@
 \clearpage
 \section{Architecture et technologies}
 \figrelab{architecture}{fig:architecture}{Architecture cible et frontières d’accès.}
-Dans la figure~\ref{fig:architecture}, le navigateur dialogue avec les routes et fonctions serveur. La session identifie l’utilisateur. Les fonctions serveur filtrent les données et appliquent les règles avant tout accès à PostgreSQL. Le stockage des photos et l’envoi d’e-mails sont isolés derrière des intégrations serveur \autocite{relab,tanstack}.
+Dans l’architecture cible (figure~\ref{fig:architecture}), le navigateur appelle les routes et les fonctions serveur. La session identifie l’utilisateur. Le serveur vérifie ses droits avant de lire ou d’écrire dans PostgreSQL, puis ne renvoie que les champs autorisés. Les accès au stockage des photos et au service d’e-mails restent côté serveur \autocite{relab,tanstack}.
+
+Dans \texttt{vite.config.ts}, l’option \texttt{srcDirectory: 'src'} désigne le répertoire des sources pour TanStack Start. Le même fichier active Nitro pour préparer le serveur au déploiement. Le dépôt ne contient pas encore le répertoire \texttt{src} \autocite{relab}.
 
 \tabrelab{tab:stack}{Technologies du socle et services cibles}{
 \begin{tabularx}{\linewidth}{@{}p{28mm}p{61mm}X@{}}
@@ -9,18 +11,18 @@ Dans la figure~\ref{fig:architecture}, le navigateur dialogue avec les routes et
 Couche & Dépendances verrouillées et présentes & Usage visé \\
 \midrule
 Interface & React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 & Pages et présentation. \\
-Routage et build & TanStack Start 1.169.5, Vite 8.3.8, Nitro 3.0.261103-rc & Routes, rendu serveur et packaging. \\
+Routage et compilation & TanStack Start 1.169.5, Vite 8.3.8, Nitro 3.0.261103-rc & Routes, rendu serveur et préparation au déploiement. \\
 Données & Drizzle ORM 0.45.4, Drizzle Kit 0.31.11 et \texttt{pg} 8.23.1 & Accès à PostgreSQL et migrations futures. \\
 Validation & Vitest 5.1.0 & Exécution des futurs tests métier. \\
 Services cibles & Neon, Vercel Functions et Blob, Resend & Hébergement, photos et e-mails. \\
 \bottomrule
 \end{tabularx}}
 
-\shortlabel{Rôle de Drizzle.} L’ORM fournit une interface de requêtes typée. Les contraintes critiques de concurrence doivent aussi être protégées dans la base \autocite{drizzle,ranges}.
+\texttt{drizzle.config.ts} sélectionne PostgreSQL et désigne \texttt{src/db/schema.ts} comme fichier de schéma. Drizzle Kit écrira les migrations dans \texttt{drizzle/migrations} lorsque le schéma existera. L’ORM propose des requêtes typées. Les contraintes de concurrence restent à définir dans PostgreSQL \autocite{relab,drizzle,ranges}.
 \clearpage
 \subsection{Modèle de données logique}
 \figrelab{donnees}{fig:donnees}{Modèle entité-association cible, cardinalités principales.}
-La figure~\ref{fig:donnees} résume les entités du modèle logique, sans présumer de la forme définitive des migrations. Une réservation rattache un équipement à un emprunteur et au propriétaire concerné. Un contrôle trace une remise ou un retour. Une validation administrative après réparation doit être attribuable à son auteur \autocite{relab}.
+Le modèle logique (figure~\ref{fig:donnees}) relie chaque réservation à un équipement, à son propriétaire et à l’emprunteur. Les contrôles documentent la remise et le retour. La décision prise après réparation conserve l’identité de l’administrateur qui l’a rendue. Les migrations devront traduire ces relations \autocite{relab}.
 
 \tabrelab{tab:donnees}{Données et contraintes à traduire dans le schéma}{
 \begin{tabularx}{\linewidth}{@{}p{32mm}X@{}}
@@ -35,4 +37,4 @@ Avis & Réservation restituée, auteur, cible et note de 1 à 5. Un avis par aut
 \bottomrule
 \end{tabularx}}
 
-\shortlabel{Invariant d’historique.} Une remise, un retour et une décision administrative doivent rester distincts et attribuables. Le passeport public est une projection filtrée de cet historique. Les coordonnées, les identités d’emprunteurs et les preuves privées en sont exclues.
+\shortlabel{Historique et confidentialité.} Le passeport public ne reprend qu’une partie de l’historique. Il exclut les identités et les coordonnées des emprunteurs, ainsi que les pièces privées des contrôles. Les événements détaillés restent accessibles selon les droits du dossier.

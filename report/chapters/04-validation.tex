@@ -1,23 +1,23 @@
 \clearpage
 \section{Méthode, validation et déploiement}
 \subsection{Méthode de conception et de développement}
-Le prompt décrit les écrans et le besoin. La présentation distingue six étapes du cycle. Le cahier des charges les relie aux acteurs, aux droits et aux scénarios de recette. L’implémentation pourra suivre des tranches qui laissent chacune un parcours vérifiable \autocite{relab}.
+Le développement peut commencer par la consultation d’une fiche, puis suivre l’ordre du cycle de prêt. Chaque étape ci-dessous se termine par un comportement que l’équipe pourra vérifier \autocite{relab}.
 
 \begin{enumerate}
-\item \textbf{Base du parcours.} Définir les comptes, l’accès par session et un catalogue de démonstration. Vérifier qu’un étudiant peut consulter les fiches sans lire le profil d’autrui.
+\item \textbf{Comptes et catalogue.} Créer les comptes, l’accès par session et un catalogue de démonstration. Vérifier qu’un étudiant peut consulter les fiches sans accéder au profil d’autrui.
 \item \textbf{Créneaux et décision.} Fixer les conventions de dates, implémenter A1 à A3 et exercer la confirmation concurrente sur deux connexions à une base de test.
 \item \textbf{Traçabilité et retour.} Implémenter A4 à A6 avec contrôles de remise, passeport filtré, défauts et avis après confirmation du retour.
-\item \textbf{Exploitation.} Répéter la recette sur une prévisualisation, puis vérifier la configuration de production et l’application des migrations.
+\item \textbf{Mise en service.} Rejouer la recette sur un déploiement de prévisualisation, puis vérifier les réglages de production et la procédure de migration.
 \end{enumerate}
 
-\shortlabel{Sécurité cible.} Vérifier la session et l’autorisation à chaque opération serveur. Prévoir le hachage des mots de passe avec \texttt{scrypt}, un cookie signé \texttt{HttpOnly} et \texttt{Secure} en HTTPS, et des jetons de réinitialisation à durée limitée et à usage unique. Les photos privées doivent rester derrière un contrôle d’accès. La validation de format et de taille s’effectue à l’entrée.
+\shortlabel{Sécurité cible.} Le serveur vérifie la session et les droits à chaque opération. Les mots de passe seront hachés avec \texttt{scrypt}. En HTTPS, le cookie de session signé portera les attributs \texttt{HttpOnly} et \texttt{Secure}. Les jetons de réinitialisation auront une durée limitée et seront utilisables une seule fois. Pour les photos privées, le serveur contrôlera les droits, le format et la taille dès le téléversement, puis l’accès à la lecture.
 
-\shortlabel{Intégrité et audit.} La cohérence des transitions ne dépend pas de l’affichage du navigateur. Chaque contrôle ou décision nécessite un lien vers l’acteur et l’objet concernés. L’application ne doit pas publier de coordonnées dans le passeport ni inscrire de secrets dans les journaux.
+\shortlabel{Traçabilité des décisions.} Le serveur applique les transitions d’état. Il rattache les contrôles et les décisions à leur auteur et à l’équipement ou à la réservation concernée. Les journaux excluent les secrets. Le passeport public omet les coordonnées des emprunteurs.
 
-\shortlabel{Critère de livraison.} Chaque tranche doit satisfaire une action du cahier des charges avec au moins une preuve observable adaptée. Pour la réservation, un test unitaire de chevauchement ne remplace pas le test de concurrence en base. Pour le passeport, la preuve attendue porte sur les champs réellement retournés à un visiteur.
+\shortlabel{Critère de livraison.} Pour valider la réservation, vérifier le calcul du chevauchement et exercer deux acceptations concurrentes en base. Pour le passeport, vérifier les champs de la réponse à une requête sans session.
 \clearpage
 \subsection{Scénarios et preuves attendues}
-Vitest est configuré. Les scénarios du tableau~\ref{tab:recette} sont proposés pour l’application future. Ils ne constituent pas des résultats d’exécution \autocite{relab,vitest}.
+\texttt{vitest.config.ts} sélectionne l’environnement \texttt{node} et recherche les fichiers \texttt{src/**/*.test.ts}. Le tableau~\ref{tab:recette} indique les cas à automatiser et les résultats attendus. Aucun de ces scénarios métier n’a encore été exécuté \autocite{relab,vitest}.
 
 \tabrelab{tab:recette}{Matrice de validation des règles principales}{
 \begin{tabularx}{\linewidth}{@{}p{14mm}p{63mm}X@{}}
@@ -33,13 +33,13 @@ A6 & Retour clôturé sans avis, tentative d’avis avant restitution, doublon. 
 \bottomrule
 \end{tabularx}}
 
-\shortlabel{Pyramide de validation.} Privilégier les tests unitaires pour les calculs et états purs. Utiliser PostgreSQL pour les tests d’intégration de contraintes et de concurrence. Réserver les tests de bout en bout aux parcours essentiels, de la demande au retour.
+\shortlabel{Niveaux de test.} Les tests unitaires couvrent les calculs et les transitions isolées. Une base PostgreSQL de test est nécessaire pour vérifier les contraintes et la concurrence. Les tests de bout en bout suivent les parcours essentiels, de la demande au retour.
 
-\shortlabel{Bilan vérifié.} Les fichiers de configuration passent la vérification TypeScript locale avec \texttt{tsc --noEmit --incremental false}. Les dépendances citées au tableau~\ref{tab:stack} ont été rapprochées du verrou et des paquets présents. Il n’existe pas encore de suite métier, de relevé de performances ni de recette de déploiement dans le dépôt audité.
+\shortlabel{Bilan vérifié.} La commande \texttt{tsc --noEmit --incremental false} a réussi sur les fichiers de configuration. Les versions du tableau~\ref{tab:stack} ont été comparées au fichier de verrouillage et aux paquets installés. Ce contrôle ne couvre ni les parcours métier ni les performances ni le déploiement.
 \clearpage
 \subsection{Intégration et déploiement cibles}
 \figrelab{pipeline}{fig:pipeline}{Pipeline cible de vérification et de mise en service.}
-La figure~\ref{fig:pipeline} présente une séquence proposée. La configuration disponible ne prouve aucune mise en service. Une fois le code et les migrations présents, les mêmes commandes doivent être exécutées en local et en intégration continue avant la prévisualisation \autocite{relab,vercel}.
+La figure~\ref{fig:pipeline} décrit le processus à mettre en place une fois le code et les migrations disponibles. Les vérifications locales et l’intégration continue doivent employer les mêmes commandes avant le déploiement de prévisualisation \autocite{relab,vercel}.
 
 \begin{enumerate}
 \item Installer la version verrouillée des dépendances avec \texttt{npm ci} sous Node.js 24.
@@ -54,9 +54,9 @@ La figure~\ref{fig:pipeline} présente une séquence proposée. La configuration
 Décision & Conséquence sur la réalisation \\
 \midrule
 Bornes et jours facturés & Affecte le calcul du total, les créneaux adjacents, les contraintes SQL et les tests. \\
-Défaut et réservation future confirmée & Affecte les états, le calendrier, la replanification et les notifications. \\
+Défaut et réservation future confirmée & Affecte les états, le calendrier, les créneaux de remplacement et les notifications. \\
 Procédure d’administration & Affecte les droits, la route de contrôle et le journal des décisions. \\
 \bottomrule
 \end{tabularx}}
 
-Ces choix doivent être validés avec l’équipe avant leur traduction en code ou en migrations.
+Les deux décisions sur les créneaux conditionnent le schéma, les tests de réservation et les messages affichés à l’emprunteur. La procédure d’administration détermine qui pourra valider une réparation et comment cette décision sera tracée.
