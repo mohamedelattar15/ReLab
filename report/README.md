@@ -1,12 +1,12 @@
 # Rapport technique et algorithmique de ReLab
 
-Le livrable est [ReLab-rapport.pdf](ReLab-rapport.pdf). La couverture, le sommaire, les listes et la bibliographie sont compris dans la limite de quinze pages.
+Le livrable est [ReLab-rapport.pdf](ReLab-rapport.pdf). La couverture, le sommaire, les listes, l’annexe et la bibliographie sont compris dans la limite de vingt pages.
 
 ## Sources
 
 - `main.tex` contient la couverture, la mise en page et l’assemblage.
-- `chapters/` contient les chapitres, le pseudocode et les scénarios de recette.
-- `figures/` contient les six figures vectorielles TikZ et leurs six sources Mermaid correspondantes. La compilation PDF utilise les figures TikZ.
+- `chapters/` sépare le fonctionnement et les algorithmes de la conception technique et de la validation.
+- `figures/` contient huit figures vectorielles TikZ et leurs huit sources Mermaid correspondantes. La compilation PDF utilise les figures TikZ.
 - `references.bib` contient les références du projet et les sources externes.
 - `appendices/` indique où figurent les éléments de recette et les décisions ouvertes.
 

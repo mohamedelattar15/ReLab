@@ -1,0 +1,39 @@
+\clearpage
+\section{Composants et mise en œuvre des règles}
+\label{sec:composants}
+\figrelab{composants}{fig:composants}{Composants cibles et sens des dépendances.}
+\shortlabel{Conception cible.} Les routes React affichent les fiches, le calendrier et les décisions de réservation. Les fonctions serveur reçoivent les entrées, identifient l’utilisateur et appliquent les autorisations. Les règles de dates et de transitions peuvent être testées indépendamment de l’interface. Les adaptateurs relient ensuite ces règles à PostgreSQL, au stockage des photos et à l’envoi d’e-mails \autocite{relab,tanstack}.
+
+\tabrelab{tab:transposition}{Correspondance entre règles métier et composants à réaliser}{
+\begin{tabularx}{\linewidth}{@{}p{45mm}X@{}}
+\toprule
+Règles de la partie~\ref{part:fonctionnement} & Responsabilité technique prévue \\
+\midrule
+A0 et A1, catalogue et disponibilité & Fonctions de lecture filtrées, calcul des dates et du montant, résultat exploitable par la fiche et le calendrier. \\
+A2 et A3, demande et décision & Fonctions protégées pour créer et traiter les demandes. Confirmation protégée en base contre les accès concurrents. \\
+A4, remise et retour & Écritures liées aux contrôles et aux transitions d’état. Conservation de l’auteur des décisions. \\
+A5 et A6, passeport et avis & Réponse publique limitée aux champs autorisés. Lecture privée contrôlée. Unicité d’un avis par réservation, auteur et cible. \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Sécurité et gestion des accès}
+\label{sec:acces}
+\shortlabel{Conception cible.} L’interface peut masquer une action, mais la fonction serveur doit contrôler les droits même si elle est appelée directement. Une lecture de dossier privé vérifie la session et le lien avec l’équipement ou la réservation. Pour le passeport public (A5), le serveur construit une réponse à partir d’une liste explicite de champs et exclut les photos de contrôle. Une référence QR ne remplace jamais ce contrôle.
+
+Les mots de passe seront hachés avec \texttt{scrypt}. En HTTPS, le cookie de session signé portera les attributs \texttt{HttpOnly} et \texttt{Secure}. Les jetons de réinitialisation seront limités dans le temps et utilisables une seule fois. Les photos privées exigent une vérification des droits, du format et de la taille à l’envoi, puis un contrôle d’accès à la lecture. Les journaux doivent préserver la trace des décisions et exclure les secrets \autocite{relab}.
+\clearpage
+\subsection{Confirmation atomique et concurrence}
+\label{sec:concurrence}
+\shortlabel{Conception cible pour A3.} PostgreSQL doit garantir que la dernière vérification des dates et la confirmation forment une opération indivisible. Une lecture préalable dans l’interface n’est qu’indicative. La figure~\ref{fig:sequence} traduit le scénario métier de la figure~\ref{fig:conflit} en échanges entre composants.
+
+\figrelab{sequence}{fig:sequence}{Séquence technique de deux acceptations concurrentes.}
+\begin{pseudo}
+\stepalgo{01}{Vérifier la session et identifier l’équipement et la demande. Ouvrir une transaction et verrouiller d’abord la ligne de l’équipement.}
+\stepalgo{02}{Relire et verrouiller la demande. Vérifier à nouveau l’autorisation, son état et l’état du matériel avant de poursuivre.}
+\stepalgo{03}{Au niveau \texttt{READ COMMITTED}, relire les créneaux bloquants après l’acquisition du verrou. En cas de conflit, terminer sans confirmation.}
+\stepalgo{04}{Sinon, enregistrer l’état confirmé et valider la transaction. Notifier les parties après la validation de l’écriture.}
+\end{pseudo}
+
+Dans cet exemple, T1 valide A. T2, qui attend le verrou du même équipement, relit ensuite les réservations et voit le créneau désormais bloqué. Les opérations qui modifient l’occupation ou l’état du matériel doivent acquérir les verrous dans le même ordre. Une erreur avant validation ne doit ni bloquer le créneau ni produire de notification de succès \autocite{locking,ranges}.
+
+\shortlabel{Renfort envisagé.} Une contrainte d’exclusion par équipement et par intervalle, limitée aux états bloquants, pourrait renforcer cet invariant. Sa forme dépend de la convention de dates et du schéma final. Elle n’existe pas encore. Le coût réel dépendra des index, du nombre de créneaux et de la contention. La validation passera par deux connexions indépendantes à une base de test, comme indiqué à la section~\ref{sec:validation}.

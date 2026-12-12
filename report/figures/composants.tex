@@ -1,0 +1,9 @@
+\begin{tikzpicture}
+\node[plain,text width=49mm] (i) at (0,0) {Interface React\\Catalogue, espace et passeport};
+\node[box,text width=51mm] (f) at (0,-1.65) {Fonctions serveur\\Session, validation et autorisations};
+\node[box,text width=49mm] (r) at (-4.4,-3.35) {Règles métier\\Disponibilité et transitions};
+\node[plain,text width=48mm] (a) at (4.4,-3.35) {Adaptateurs et services\\Données, photos et e-mails};
+\draw[line] (i) -- (f);
+\draw[line] (f.south) -- ++(0,-.30) -| (r.north);
+\draw[line] (f.south) -- ++(0,-.30) -| (a.north);
+\end{tikzpicture}

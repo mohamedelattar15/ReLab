@@ -1,0 +1,11 @@
+\begin{tikzpicture}
+\node[plain,text width=42mm] (a) at (0,1.12) {Demande A\\Même matériel et mêmes dates};
+\node[plain,text width=42mm] (b) at (0,-1.12) {Demande B\\Même matériel et mêmes dates};
+\node[box,text width=44mm] (d) at (5.4,0) {Décisions du propriétaire\\Vérifier avant de confirmer};
+\node[box,text width=37mm] (x) at (10.7,1.12) {A confirmée\\Créneau bloqué};
+\node[plain,text width=37mm] (y) at (10.7,-1.12) {B en conflit\\Autre période à choisir};
+\draw[line] (a.east) -- (d.north west);
+\draw[line] (b.east) -- (d.south west);
+\draw[line] (d.north east) -- (x.west);
+\draw[line] (d.south east) -- (y.west);
+\end{tikzpicture}

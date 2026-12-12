@@ -10,13 +10,10 @@ Le développement peut commencer par la consultation d’une fiche, puis suivre 
 \item \textbf{Mise en service.} Rejouer la recette sur un déploiement de prévisualisation, puis vérifier les réglages de production et la procédure de migration.
 \end{enumerate}
 
-\shortlabel{Sécurité cible.} Le serveur vérifie la session et les droits à chaque opération. Les mots de passe seront hachés avec \texttt{scrypt}. En HTTPS, le cookie de session signé portera les attributs \texttt{HttpOnly} et \texttt{Secure}. Les jetons de réinitialisation auront une durée limitée et seront utilisables une seule fois. Pour les photos privées, le serveur contrôlera les droits, le format et la taille dès le téléversement, puis l’accès à la lecture.
-
-\shortlabel{Traçabilité des décisions.} Le serveur applique les transitions d’état. Il rattache les contrôles et les décisions à leur auteur et à l’équipement ou à la réservation concernée. Les journaux excluent les secrets. Le passeport public omet les coordonnées des emprunteurs.
-
 \shortlabel{Critère de livraison.} Pour valider la réservation, vérifier le calcul du chevauchement et exercer deux acceptations concurrentes en base. Pour le passeport, vérifier les champs de la réponse à une requête sans session.
 \clearpage
 \subsection{Scénarios et preuves attendues}
+\label{sec:validation}
 \texttt{vitest.config.ts} sélectionne l’environnement \texttt{node} et recherche les fichiers \texttt{src/**/*.test.ts}. Le tableau~\ref{tab:recette} indique les cas à automatiser et les résultats attendus. Aucun de ces scénarios métier n’a encore été exécuté \autocite{relab,vitest}.
 
 \tabrelab{tab:recette}{Matrice de validation des règles principales}{
@@ -24,6 +21,7 @@ Le développement peut commencer par la consultation d’une fiche, puis suivre 
 \toprule
 Règle & Cas à exercer & Résultat attendu \\
 \midrule
+A0 & Équipement correspondant à la recherche mais occupé aux dates demandées. & La recherche rend compte du conflit sans réserver de créneau. \\
 A1 & Bornes adjacentes, dates inversées, tarif nul. & Résultat conforme à la convention validée. Une période invalide est rejetée. \\
 A2 & Montant falsifié, accès anonyme ou deux demandes en attente. & Montant serveur, accès refusé au tiers, aucun créneau bloqué. \\
 A3 & Deux acceptations concurrentes sur le même créneau et deux connexions distinctes. & Une seule confirmation, un conflit explicite et un calendrier cohérent. \\
