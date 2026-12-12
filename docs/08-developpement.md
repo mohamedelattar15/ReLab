@@ -48,7 +48,7 @@ Sur Vercel, ces variables se définissent dans **Settings → Environment Variab
 ```sh
 npm test
 ```
-Les tests unitaires couvrent le calcul du prix, les chevauchements et les transitions du cycle de prêt. Les deux vérifications suivantes conditionnent la recette du premier parcours.
+Les scénarios unitaires portent sur le calcul du prix, les chevauchements et les transitions du cycle de prêt. Les deux vérifications suivantes conditionnent la recette du premier parcours.
 
 | Vérification | Procédure | Critère de réussite |
 |---|---|---|
