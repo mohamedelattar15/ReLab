@@ -21,6 +21,8 @@ Envisagé ou à décider & Calcul des jours aux bornes, traitement des réservat
 \end{tabularx}}
 
 Les figures suivent cette distinction. Elles décrivent les échanges et les états que l’implémentation devra reproduire.
+
+Le projet s’appuie sur trois documents de nature différente. Le prompt demande une interface en français, un espace étudiant et un catalogue en DH. La présentation ajoute les contrôles à la remise et au retour, puis la décision administrative après réparation. Le cahier des charges associe ces éléments à des scénarios observables. Par exemple, un retour peut être confirmé même si aucun étudiant ne dépose d’avis \autocite{relab}.
 \clearpage
 \section{Besoins fonctionnels et acteurs}
 \subsection{Consultation, compte et suivi}
@@ -55,3 +57,14 @@ Le catalogue répond à deux questions distinctes. La première est de savoir qu
 
 \subsection{Deux conditions pour emprunter}
 L’état du matériel détermine s’il peut être proposé. Le calendrier détermine si la période est libre. Il faut satisfaire les deux conditions. Un équipement en réparation est indisponible même si son calendrier est vide. À l’inverse, un équipement utilisable peut être réservé sur certaines dates. Le passage de la consultation à la confirmation est détaillé dans les algorithmes A1 à A3. Le lien avec les composants applicatifs figure à la section~\ref{sec:composants}.
+
+\tabrelab{tab:lecture-catalogue}{Lecture d’un résultat de recherche pour une période donnée}{
+\begin{tabularx}{\linewidth}{@{}p{52mm}X@{}}
+\toprule
+Situation & Interprétation métier \\
+\midrule
+Matériel utilisable, aucun créneau incompatible & La fiche permet de poursuivre vers une demande. La décision du propriétaire reste nécessaire. \\
+Matériel utilisable, créneau déjà occupé & L’équipement correspond au besoin, mais il faut choisir d’autres dates. \\
+Défaut avec calendrier vide & L’absence de réservation ne suffit pas. Une nouvelle demande ne doit pas aboutir tant que le matériel reste indisponible. \\
+\bottomrule
+\end{tabularx}}

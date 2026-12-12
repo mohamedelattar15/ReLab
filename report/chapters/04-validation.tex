@@ -11,6 +11,27 @@ Le développement peut commencer par la consultation d’une fiche, puis suivre 
 \end{enumerate}
 
 \shortlabel{Critère de livraison.} Pour valider la réservation, vérifier le calcul du chevauchement et exercer deux acceptations concurrentes en base. Pour le passeport, vérifier les champs de la réponse à une requête sans session.
+
+\subsection{Livrables intermédiaires et preuves}
+Une tranche est terminée lorsque l’équipe peut reproduire un parcours court et vérifier son résultat. La simple présence d’un écran ou d’une configuration ne suffit pas. Pour le catalogue, par exemple, la preuve porte sur le résultat obtenu avec des critères précis, y compris lorsqu’aucun matériel ne correspond.
+
+\tabrelab{tab:tranches}{Preuves attendues pour les premières tranches de développement}{
+\begin{tabularx}{\linewidth}{@{}p{33mm}p{54mm}X@{}}
+\toprule
+Tranche & Démonstration proposée & Trace à conserver \\
+\midrule
+Consultation & Chercher un équipement de démonstration et ouvrir sa fiche. & Critères utilisés, fiche attendue et comportement d’une recherche vide. \\
+Réservation & Soumettre une demande, puis la confirmer depuis le compte propriétaire. & État avant et après la décision, créneau bloqué et résultat du test concurrent. \\
+Remise et retour & Enregistrer les contrôles successifs et rejouer un retour avec défaut. & État initial, anomalie relevée et décision qui maintient ou rétablit la disponibilité. \\
+Accès public & Ouvrir le passeport sans session et consulter le dossier avec un compte autorisé. & Champs visibles dans chaque cas et refus d’accès pour un tiers. \\
+\bottomrule
+\end{tabularx}}
+
+Les preuves de recette restent à produire pendant l’implémentation. Elles pourront être rattachées aux scénarios du tableau~\ref{tab:recette} pour distinguer les cas effectivement exécutés des cas encore prévus.
+
+\shortlabel{Parcours du compte étudiant à vérifier.} Modifier l’établissement du compte A, se déconnecter, puis vérifier après reconnexion que la valeur a été conservée. Rejouer la lecture depuis le compte B. Le profil doit être visible uniquement depuis le compte A. Vérifier également que son tableau de bord affiche ses demandes, ses emprunts, ses équipements proposés et ses restitutions à effectuer.
+
+\shortlabel{Parcours public à vérifier.} Depuis l’accueil, ouvrir le catalogue, la fiche d’un équipement et la page des kits. Contrôler la présence du calendrier sur la fiche et des composants dans chaque kit. Comparer une fiche gratuite et une fiche payante, puis vérifier que le montant en DH présenté à la demande suit le tarif et la convention de dates validée \autocite{relab}.
 \clearpage
 \subsection{Scénarios et preuves attendues}
 \label{sec:validation}
@@ -32,6 +53,10 @@ A6 & Retour clôturé sans avis, tentative d’avis avant restitution, doublon. 
 \end{tabularx}}
 
 \shortlabel{Niveaux de test.} Les tests unitaires couvrent les calculs et les transitions isolées. Une base PostgreSQL de test est nécessaire pour vérifier les contraintes et la concurrence. Les tests de bout en bout suivent les parcours essentiels, de la demande au retour.
+
+\shortlabel{Protocole de concurrence proposé.} Préparer un équipement et deux demandes en attente sur le même créneau. Lancer les deux décisions depuis deux connexions, puis relire les états et les créneaux après la fin des opérations. La vérification porte sur le nombre de confirmations et sur l’état enregistré, quel que soit l’ordre de passage. Un essai séparé doit provoquer un échec avant validation pour s’assurer qu’aucun créneau ne reste bloqué par cette opération.
+
+\shortlabel{Protocole de confidentialité proposé.} Consulter le même passeport sans session, avec un compte participant, puis avec un compte qui n’a aucun lien avec le prêt. Comparer les champs reçus plutôt que les seuls éléments visibles à l’écran. Le scénario est réussi si la vue publique reste filtrée et si le tiers ne peut pas lire le dossier privé.
 
 \shortlabel{Bilan vérifié.} La commande \texttt{tsc --noEmit --incremental false} a réussi sur les fichiers de configuration. Les versions du tableau~\ref{tab:stack} ont été comparées au fichier de verrouillage et aux paquets installés. Ce contrôle ne couvre ni les parcours métier ni les performances ni le déploiement.
 \clearpage
@@ -58,3 +83,8 @@ Procédure d’administration & Affecte les droits, la route de contrôle et le 
 \end{tabularx}}
 
 Les deux décisions sur les créneaux conditionnent le schéma, les tests de réservation et les messages affichés à l’emprunteur. La procédure d’administration détermine qui pourra valider une réparation et comment cette décision sera tracée.
+
+\subsection{Vérifications avant la mise en service}
+La prévisualisation doit utiliser des comptes et des données de démonstration. Les tests du calendrier, des droits et du passeport doivent y être reproductibles sans accès aux données de production. Avant de poursuivre, vérifier le résultat des migrations et l’exécution d’un emprunt complet avec ces données.
+
+En cas d’échec d’une migration ou d’une régression sur les droits d’accès, la mise en service reste suspendue. Il faudra vérifier séparément le retour à une version applicative précédente et la récupération des données, car les deux opérations n’ont pas nécessairement les mêmes effets.

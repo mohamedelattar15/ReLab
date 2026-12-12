@@ -41,3 +41,10 @@ Avis & Réservation restituée, auteur, cible et note de 1 à 5. Un avis par aut
 \end{tabularx}}
 
 \shortlabel{Historique et confidentialité.} Le passeport public ne reprend qu’une partie de l’historique. Il exclut les identités et les coordonnées des emprunteurs, ainsi que les pièces privées des contrôles. Les événements détaillés restent accessibles selon les droits du dossier.
+
+\subsection{Intégrité lors des changements d’état}
+Les migrations devront préserver les liens entre les réservations, les équipements et les personnes concernées. Un contrôle de retour reste rattaché à l’emprunt même si le propriétaire modifie ensuite la fiche du matériel. De même, une décision de remise en disponibilité doit pouvoir être relue avec la référence de l’équipement et l’identité de son auteur.
+
+Le schéma doit aussi distinguer les créneaux occupés de l’état physique du matériel. Une réservation confirmée répond à la question « qui a le droit d’occuper cette période ? ». Un défaut répond à une autre question, « le matériel peut-il être remis ? ». Les fusionner ferait perdre l’information nécessaire au traitement d’une réservation future compromise.
+
+Pour les avis, la combinaison réservation, auteur et cible doit être unique. Cette règle peut être vérifiée à l’écriture, avec une contrainte en base qui couvre les soumissions simultanées. Le type de cible doit rester explicite pour distinguer un avis sur le matériel d’un avis sur un étudiant \autocite{relab}.

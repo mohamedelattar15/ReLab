@@ -25,6 +25,8 @@ Un parcours linéaire de \(n\) intervalles prend \(O(n)\) en temps dans le pire 
 \shortlabel{Postcondition.} La demande enregistrée ne bloque aucune date. Le montant dépend du tarif de référence de l’équipement. Un échec de notification laisse la demande en attente.
 
 \shortlabel{Cas limites et tests prévus.} Créneaux adjacents, réservation gratuite, chevauchement partiel ou total, dates invalides, demande pour son propre matériel et demandes en attente sur des périodes identiques. Une demande recevable peut devenir indisponible avant la confirmation.
+
+\shortlabel{Exemple de facturation.} Pour un retour le 12 mars après une remise le 9 mars, à 20 DH par jour, une période semi-ouverte couvre trois jours, soit 60 DH. Si le jour du retour est facturé, le total atteint 80 DH. Il s’agit d’un exemple de calcul. Le choix de la convention reste ouvert et déterminera aussi si un autre étudiant peut demander le matériel pour le 12 mars.
 \clearpage
 \subsection{A3 — Décision du propriétaire et concurrence}
 Le propriétaire peut statuer sur une demande qui existe encore à l’état « en attente ». A3 prend la demande et la décision en entrée. Il renvoie une confirmation, un refus ou un motif de conflit.
@@ -39,13 +41,26 @@ Le propriétaire peut statuer sur une demande qui existe encore à l’état « 
 \shortlabel{Cas concurrent.} Deux étudiants peuvent demander le même multimètre pour la même période. Leurs demandes restent en attente tant qu’aucune décision ne bloque les dates. Si A est confirmée en premier, B constate le conflit et l’étudiant qui l’a soumise peut choisir une nouvelle période. Le scénario de la figure~\ref{fig:conflit} illustre cet ordre. La même règle s’applique si B passe en premier. Il ne s’agit pas d’une règle de priorité entre étudiants.
 
 \shortlabel{Postcondition et cas limites.} Au plus une confirmation pour deux créneaux incompatibles sur un même équipement. Une décision répétée ne confirme pas deux fois la même demande. Un étudiant non propriétaire ne peut pas décider. Le mécanisme qui rend la décision indivisible et les tests associés sont présentés aux sections~\ref{sec:concurrence} et~\ref{sec:validation}.
+
+\tabrelab{tab:issues-decision}{Effet d’une décision sur la demande et le calendrier}{
+\begin{tabularx}{\linewidth}{@{}p{42mm}p{48mm}X@{}}
+\toprule
+Décision & Effet sur la demande & Effet sur le calendrier \\
+\midrule
+Refus du propriétaire & La demande est refusée. & Aucun créneau n’est bloqué par cette demande. \\
+Acceptation possible & La demande est confirmée. & Le créneau devient occupé. \\
+Acceptation en conflit & La demande n’est pas confirmée. & Le créneau bloqué par l’autre réservation est conservé. \\
+\bottomrule
+\end{tabularx}}
+
+Le conflit sur les dates et le refus du propriétaire méritent des messages distincts. Dans le premier cas, l’étudiant peut rechercher un autre créneau. Dans les deux cas, le calendrier doit rester cohérent avec la décision effectivement prise.
 \clearpage
 \subsection{A4 — Remise, restitution et remise en disponibilité}
 A4 enregistre les contrôles et met à jour les états de la réservation et du matériel. Le propriétaire intervient à la remise d’une réservation confirmée et au retour d’un emprunt en cours. Après une réparation, la décision de remettre le matériel en circulation revient à l’administrateur \autocite{relab}.
 \begin{pseudo}
-\stepalgo{01}{À la remise, enregistrer l’état initial et les accessoires, puis passer l’emprunt à « en cours ».}
-\stepalgo{02}{Au retour, comparer l’état et les accessoires au contrôle initial. Tracer l’anomalie si nécessaire avant de conclure le contrôle.}
-\stepalgo{03}{À la confirmation du retour, enregistrer la date et mettre à jour l’historique. Inviter à évaluer indépendamment du sort du matériel.}
+\stepalgo{01}{À la remise, enregistrer l’état initial et les accessoires. Passer l’emprunt à « en cours », actualiser l’historique et le passeport, puis activer le suivi.}
+\stepalgo{02}{Au retour, comparer l’état et les accessoires au contrôle initial. Tant que le propriétaire ne valide pas le retour, consigner l’anomalie, la traiter et contrôler de nouveau.}
+\stepalgo{03}{À la confirmation du retour, enregistrer la date, actualiser l’historique et le passeport, puis inviter à évaluer.}
 \stepalgo{04}{Si un défaut empêche l’usage, maintenir le matériel indisponible. Après réparation, enregistrer la décision administrative.}
 \stepalgo{05}{Rouvrir à la réservation uniquement si le matériel est utilisable et si la validation requise a été accordée.}
 \end{pseudo}
@@ -53,6 +68,8 @@ A4 enregistre les contrôles et met à jour les états de la réservation et du 
 \shortlabel{Postconditions.} La restitution et l’état du matériel évoluent séparément (figure~\ref{fig:cycle}). Un équipement utilisable peut rester réservé sur d’autres créneaux. Si l’administrateur refuse la validation, le matériel reste indisponible. Seuls les participants à l’emprunt peuvent déposer un avis après confirmation du retour.
 
 \shortlabel{Cas limites.} Retour répété, accessoire manquant, réparation sans validation, refus administratif, retour clôturé sans avis. Si un défaut compromet une réservation future déjà confirmée, il reste à décider de son statut, du moment où prévenir l’emprunteur et de la possibilité de lui proposer un autre créneau. La section~\ref{sec:modele} décrit les traces à conserver.
+
+\shortlabel{Exemple de retour.} Un kit de robotique est remis avec son câble d’alimentation. Au retour, le câble manque. Le propriétaire relève l’écart par rapport au contrôle initial et conclut le contrôle avant de confirmer le retour. Si l’accessoire manquant empêche l’usage du kit, celui-ci ne peut pas être proposé de nouveau. La confirmation du retour et la remise en disponibilité désignent deux décisions distinctes dans ce scénario.
 \clearpage
 \subsection{A5 — Passeport QR et séparation des accès}
 Le code QR contient un identifiant public d’équipement. À partir de cet identifiant, A5 sélectionne les champs de l’historique à afficher ou indique que la ressource est introuvable. L’identifiant désigne l’équipement et ne donne aucun droit sur ses dossiers privés.
@@ -75,3 +92,12 @@ A6 reçoit une identité, une réservation, une cible et une note. L’auteur do
 \shortlabel{Postcondition.} L’avis laisse les états de l’emprunt et du matériel inchangés. Après le retour, l’application invite l’emprunteur à évaluer le matériel. Les deux étudiants peuvent aussi s’évaluer mutuellement.
 
 \shortlabel{Cas limites.} Refuser un avis d’un tiers, une note hors limites ou un deuxième avis sur la même cible. En cas de soumissions simultanées par le même auteur, un seul avis peut être accepté. Les cas de recette figurent à la section~\ref{sec:validation}.
+
+\shortlabel{Exemple de visibilité.} Une personne qui scanne le code QR d’un multimètre peut consulter son état publié, ses photos publiques et l’historique autorisé. Elle ne voit ni le nom des étudiants qui l’ont emprunté ni les photos du dernier contrôle. Un étudiant connecté reste soumis aux droits du dossier. La possession du code QR ne change pas ces droits.
+
+\shortlabel{Exemple d’évaluation.} Après un retour confirmé, l’emprunteur peut évaluer le multimètre et le propriétaire. Le propriétaire peut évaluer l’emprunteur. Un second avis du même auteur sur la même cible et pour la même réservation est refusé. Si personne ne répond à l’invitation, le retour reste confirmé.
+
+\subsection{Concordance des sources fonctionnelles}
+La présentation précise trois règles que le prompt aborde brièvement ou laisse à définir. Une demande en attente laisse le calendrier ouvert (p.~6). Le propriétaire peut demander un nouveau contrôle avant de confirmer le retour (p.~8). Après réparation, l’administrateur décide de la remise en disponibilité (p.~10). Le cahier des charges reprend ces règles.
+
+Le prompt demande un historique dans le passeport. Le cahier des charges en limite la vue publique aux informations qui peuvent être diffusées, notamment en retirant l’identité et les coordonnées des emprunteurs. La convention de calcul des jours facturés et le traitement d’un prêt futur devenu impossible restent à trancher \autocite{relab}.

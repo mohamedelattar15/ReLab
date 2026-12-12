@@ -1,6 +1,6 @@
 # Rapport technique et algorithmique de ReLab
 
-Le livrable est [ReLab-rapport.pdf](ReLab-rapport.pdf). La couverture, le sommaire, les listes, l’annexe et la bibliographie sont compris dans la limite de vingt pages.
+Le livrable est [ReLab-rapport-enrichi.pdf](ReLab-rapport-enrichi.pdf). La couverture, le sommaire, les listes, l’annexe et la bibliographie sont compris dans la limite de vingt pages.
 
 ## Sources
 
@@ -12,25 +12,29 @@ Le livrable est [ReLab-rapport.pdf](ReLab-rapport.pdf). La couverture, le sommai
 
 ## Compilation sous Windows
 
-Lancer les commandes depuis `report/`. Adapter le chemin si MiKTeX est installé ailleurs. Les passes `pdfLaTeX` désactivent l’installation automatique des paquets et l’exécution de commandes externes.
+Lancer les commandes depuis `report/`. La compilation se fait sur une copie des sources dans `.build/` pour isoler les fichiers auxiliaires de chaque moteur bibliographique. Adapter le chemin si MiKTeX est installé ailleurs.
 
 ```powershell
-$bin = Join-Path $env:LOCALAPPDATA 'Programs/MiKTeX/miktex/bin/x64'
-New-Item -ItemType Directory -Path .build -Force | Out-Null
+$miktex = Join-Path $env:LOCALAPPDATA 'Programs/MiKTeX'
+$bin = Join-Path $miktex 'miktex/bin/x64'
+$build = Join-Path (Get-Location).Path ('.build/compile-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+New-Item -ItemType Directory -Path $build -Force | Out-Null
+Copy-Item -LiteralPath 'main.tex','references.bib','chapters','figures' -Destination $build -Recurse
+Push-Location -LiteralPath $build
 $latex = Join-Path $bin 'pdflatex.exe'
 $opts = @('--disable-installer', '--disable-write18', '-interaction=nonstopmode',
-          '-halt-on-error', '-file-line-error', '-output-directory=.build')
+          '-halt-on-error', '-file-line-error')
 & $latex @opts main.tex
 ```
 
-Si la première passe crée `.build/main.bcf`, utiliser Biber. Sinon, utiliser BibTeX.
+Si la première passe crée `main.bcf`, utiliser Biber. Sinon, utiliser BibTeX.
 
 ```powershell
 # Mode BibLaTeX/Biber
-& (Join-Path $bin 'biber.exe') --input-directory .build --output-directory .build main
+& (Join-Path $miktex 'executables/windows-x64/biber/biber.exe') main
 
 # Mode BibTeX
-& (Join-Path $bin 'bibtex.exe') '.build/main'
+& (Join-Path $bin 'bibtex.exe') main
 ```
 
 Exécuter un seul des deux moteurs bibliographiques, puis terminer par les deux passes suivantes.
@@ -38,9 +42,10 @@ Exécuter un seul des deux moteurs bibliographiques, puis terminer par les deux 
 ```powershell
 & $latex @opts main.tex
 & $latex @opts main.tex
-Copy-Item -LiteralPath '.build/main.pdf' -Destination 'ReLab-rapport.pdf'
+Pop-Location
+Copy-Item -LiteralPath (Join-Path $build 'main.pdf') -Destination 'ReLab-rapport-enrichi.pdf'
 ```
 
-Le PDF livré a été compilé avec pdfLaTeX et BibTeX. Ce mode utilise la même base de références et conserve les liens. La configuration BibLaTeX/Biber est prévue dans `main.tex`, mais le paquet `logreq.sty` requis par BibLaTeX manque sur la machine auditée et le test de Biber n’a pas abouti dans le délai imparti. Aucun outil ni paquet n’a été ajouté.
+Le PDF enrichi a été compilé avec pdfLaTeX et BibLaTeX/Biber. Le mode BibTeX reste disponible sur une installation où le paquet `logreq.sty` manque. Les deux modes utilisent `references.bib` et conservent les liens.
 
 Après modification, vérifier le nombre de pages, les éventuelles références non résolues et le rendu des figures. Les fichiers intermédiaires restent dans `.build/`.

@@ -16,6 +16,7 @@
   \usepackage[backend=biber,style=numeric,sorting=none,giveninits=true,maxbibnames=4]{biblatex}
   \addbibresource{references.bib}
   \AtEveryBibitem{\clearfield{howpublished}}
+  \DeclareFieldFormat{url}{\href{#1}{Source en ligne}}
 \else
   \newcommand{\autocite}[2][]{\if\relax\detokenize{#1}\relax\cite{#2}\else\cite[#1]{#2}\fi}
 \fi
