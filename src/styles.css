@@ -1,0 +1,118 @@
+:root {
+  --relab-navy: #173b67;
+  --relab-blue-light: #eaf3fc;
+  --relab-white: #fff;
+}
+
+.auth-page {
+  box-sizing: border-box;
+  max-inline-size: 40rem;
+  margin: 2rem auto;
+  padding: 1rem 1.25rem;
+  color: var(--relab-navy);
+  font: 1rem / 1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.auth-page [role="alert"],
+.auth-page [role="status"] {
+  padding: 0.75rem;
+  background: var(--relab-blue-light);
+}
+
+.auth-form {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.auth-form input,
+.auth-form button {
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--relab-navy);
+  border-radius: 0.25rem;
+  font: inherit;
+}
+
+.auth-form button {
+  justify-self: start;
+  color: var(--relab-white);
+  background: var(--relab-navy);
+}
+
+.auth-page :focus-visible {
+  outline: 2px solid var(--relab-navy);
+  outline-offset: 3px;
+}
+
+.auth-page dd {
+  margin-inline-start: 0;
+  margin-block-end: 0.75rem;
+}
+
+.equipment-page {
+  max-inline-size: 48rem;
+}
+
+.equipment-form textarea,
+.equipment-form select {
+  box-sizing: border-box;
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--relab-navy);
+  border-radius: 0.25rem;
+  font: inherit;
+}
+
+.equipment-field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.equipment-form .equipment-publication {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.equipment-form input[type="checkbox"] {
+  min-block-size: 1.25rem;
+  min-inline-size: 1.25rem;
+}
+
+.equipment-list {
+  padding: 0;
+  list-style: none;
+}
+
+.equipment-list li {
+  padding: 0.75rem 0;
+  border-block-end: 1px solid var(--relab-blue-light);
+}
+
+.equipment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 1rem;
+  margin-block-start: 1.5rem;
+}
+
+.equipment-actions button,
+.equipment-actions summary {
+  cursor: pointer;
+  font: inherit;
+}
+
+.equipment-description {
+  white-space: pre-line;
+}

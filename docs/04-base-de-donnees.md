@@ -1,6 +1,6 @@
 # Base de données
 
-Modèle logique cible. Les tables et les migrations restent à implémenter.
+Le [schéma Drizzle](../src/db/schema.ts) et la [migration initiale](../drizzle/migrations/0000_initial_schema.sql) définissent le modèle persistant. Le [guide local](08-developpement.md#base-de-données) décrit le démarrage Docker et l’application des migrations.
 
 ## users
 Compte d’authentification associé à un profil. Conserver un identifiant de compte, l’e-mail unique et le mot de passe haché. Les jetons de réinitialisation sont à usage unique et expirent.

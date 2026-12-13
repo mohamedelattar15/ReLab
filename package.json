@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "start": "node .output/server/index.mjs",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env ./node_modules/drizzle-kit/bin.cjs migrate --config=drizzle.local.config.ts"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",

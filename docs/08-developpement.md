@@ -55,10 +55,31 @@ Les scénarios unitaires portent sur le calcul du prix, les chevauchements et le
 | Annulation d’une réservation compromise | Préparer un prêt et une réservation future déjà confirmée pour le même matériel. Enregistrer un défaut bloquant au retour. Depuis le compte propriétaire, annuler la réservation future en renseignant le motif. Relire le tableau de bord de l’emprunteur et le calendrier. | Le motif est visible pour l’emprunteur concerné. La réservation annulée libère son créneau. Le défaut garde le matériel indisponible pour les nouvelles confirmations. |
 | Acceptations simultanées | Dans une base PostgreSQL de test, préparer deux demandes en attente sur le même équipement et des dates qui se chevauchent. Lancer les acceptations en parallèle depuis deux connexions distinctes avec les droits du propriétaire, puis relire les états enregistrés et le calendrier. | Une seule demande est confirmée. La seconde opération signale un conflit. Le calendrier reflète la seule confirmation, quel que soit l’ordre des opérations. |
 
-État actuel de la recette. La suite `src/lib/loans.test.ts` s’arrête au chargement, car le module `src/lib/loans.ts` est absent. Il reste à disposer du parcours d’annulation et d’un schéma PostgreSQL de test pour exécuter les deux vérifications ci-dessus. Voir aussi les [scénarios de recette](06-fonctionnalites.md#scénarios-de-recette).
+La suite `src/lib/loans.test.ts` couvre le cycle de prêt en mémoire. Le test PostgreSQL de la contrainte d’exclusion et la recette de l’annulation depuis l’interface portent sur deux niveaux distincts. Le parcours d’annulation dans l’interface reste à réaliser. Voir aussi les [scénarios de recette](06-fonctionnalites.md#scénarios-de-recette).
 
 ## Base de données
-Une fois le schéma créé dans `src/db/schema.ts`, `npm run db:generate` générera les migrations dans `drizzle/migrations/`. La génération ne nécessite pas de connexion à la base. L’application des migrations et le peuplement des données de démonstration restent à implémenter.
+
+Pour une nouvelle installation locale, copier `.env.example` vers `.env`, renseigner `POSTGRES_PASSWORD` avec un mot de passe aléatoire et compléter `DATABASE_URL` avec les mêmes identifiants et le port local. Le fichier `.env` reste ignoré par Git. Le port par défaut est `127.0.0.1:5433`.
+
+```sh
+docker compose up -d --wait
+npm run db:migrate
+docker compose ps
+```
+
+`npm run db:migrate` lit les variables locales `POSTGRES_*` et cible exclusivement `127.0.0.1`. `npm run db:generate` utilise `drizzle.config.ts` et compare `src/db/schema.ts` aux instantanés dans `drizzle/migrations/` sans connexion à PostgreSQL. La contrainte d’exclusion des créneaux est déclarée directement dans la migration initiale.
+
+Le volume Docker `postgres_data` conserve les données après `docker compose down`. Les identifiants d’initialisation sont pris en compte lors de la création d’un volume vide. Changer les variables par la suite ne change pas les identifiants de la base existante.
+
+Le client Drizzle côté serveur lit `DATABASE_URL`. En hébergement, fournir une URL distincte avec TLS et les droits applicatifs nécessaires. Prévoir une connexion directe et un compte de migration distincts avant toute application de migration en production. La commande locale ne lit pas ces paramètres de production.
+
+## Authentification locale
+
+Appliquer les migrations, définir `SESSION_SECRET` avec au moins 32 octets aléatoires et ouvrir l’origine indiquée par `APP_URL`. Les POST d’authentification vérifient cette origine exacte. Avec la configuration d’exemple, utiliser `http://localhost:8080`.
+
+Les parcours disponibles sont `/inscription`, `/connexion`, `/espace` et la déconnexion depuis l’espace. Les cookies sont sécurisés en HTTPS et le mode HTTP est limité à la boucle locale en développement. L’inscription de démonstration fonctionne sans confirmation par e-mail. La réinitialisation du mot de passe reste hors de ce parcours.
+
+Les tests d’intégration s’exécutent avec `RELAB_TEST_DATABASE_URL` pointant vers PostgreSQL Docker sur la boucle locale. Ils créent et suppriment leur propre base de test.
 
 
 ## Déploiement

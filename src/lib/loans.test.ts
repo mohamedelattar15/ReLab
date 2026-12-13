@@ -57,4 +57,23 @@ describe('cycle de prêt', () => {
     transition(state, 'owner', { type: 'cancel', loanId: 'b' }, tomorrow)
     expect(state.loans[1].status).toBe('cancelled')
   })
+
+  it('accepte un prêt gratuit et refuse un tarif invalide', () => {
+    expect(quote(today, tomorrow, 0)).toBe(0)
+    expect(() => quote(today, tomorrow, -1)).toThrow('tarif')
+    expect(() => quote(today, tomorrow, Number.POSITIVE_INFINITY)).toThrow('tarif')
+  })
+
+  it('laisse la demande en attente si un prêt non restitué est en retard', () => {
+    const state = demoState()
+    transition(state, 'borrower', { type: 'request', equipmentId: 'arduino-uno', start: today, end: tomorrow }, today, 'a')
+    transition(state, 'owner', { type: 'accept', loanId: 'a' }, today)
+    transition(state, 'owner', { type: 'handover', loanId: 'a', note: 'Complet' }, today)
+    transition(state, 'borrower', {
+      type: 'request', equipmentId: 'arduino-uno', start: '2026-12-15', end: '2026-12-16',
+    }, today, 'b')
+
+    expect(() => transition(state, 'owner', { type: 'accept', loanId: 'b' }, '2026-12-14')).toThrow('retard')
+    expect(state.loans[1].status).toBe('pending')
+  })
 })
