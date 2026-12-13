@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  customType,
   date,
   foreignKey,
   index,
@@ -183,8 +184,16 @@ export const checkPhotos = pgTable('check_photos', {
   id: uuid().defaultRandom().primaryKey(),
   checkId: uuid('check_id').notNull().references(() => equipmentChecks.id),
   privateBlobKey: text('private_blob_key').notNull().unique(),
+  contentType: text('content_type'),
+  contents: customType<{ data: Buffer }>({ dataType: () => 'bytea' })(),
 }, (table) => [
   index('check_photos_check_idx').on(table.checkId),
+  check('check_photos_content_valid', sql`
+    (${table.contents} IS NULL AND ${table.contentType} IS NULL)
+    OR (${table.contentType} IS NOT NULL AND ${table.contents} IS NOT NULL
+      AND ${table.contentType} IN ('image/jpeg', 'image/png', 'image/webp')
+      AND octet_length(${table.contents}) BETWEEN 1 AND 1048576)
+  `),
 ])
 
 export const repairs = pgTable('repairs', {
